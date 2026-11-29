@@ -24,8 +24,6 @@
 	located in Florina Beach (110000000)
 */
 
-importPackage(net.sf.odinms.server.maps);
-
 var status = 0;
 
 function start() {
@@ -58,11 +56,7 @@ function action(mode, type, selection) {
 				cm.sendYesNo("你确定启程 #b神木村#k? 好吧，那我们就启程吧，你没有忘记你的东西吧？");
 			}
 		} else if (status == 3) {
-			var map = cm.getChar().getSavedLocation(SavedLocationType.FLORINA);
-			if (map == -1) {
-				map = 240000000;
-			}
-			cm.warp(map, 0);
+			cm.warp(240000000, 0);
 			cm.dispose();
 		}
 	}

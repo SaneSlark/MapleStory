@@ -77,7 +77,13 @@ jobs:
               gh release upload $tag $exe.FullName "$dir/SHA256SUMS.txt" --clobber
               if ($LASTEXITCODE -ne 0) { throw "gh release upload failed" }
           } else {
-              gh release create $tag $exe.FullName "$dir/SHA256SUMS.txt" --target $env:GITHUB_SHA --title "MapleStory CMS062 $tag Portable" --notes "GitHub Actions 自动构建的 CMS062 便携安装包（PackageVersion $version）。"
+              $guide = [IO.File]::ReadAllText('MapleStory062/Other/使用说明.txt')
+              $heading = [regex]::Escape($tag)
+              $entry = [regex]::Match($guide, "(?m)^\d{4}-\d{2}-\d{2} · ${heading}（[^\r\n]+）\r?\n(?:- [^\r\n]+(?:\r?\n|$))+")
+              if (!$entry.Success) { throw "Missing changelog entry for $tag" }
+              $notes = Join-Path $env:RUNNER_TEMP "cms062-$tag-notes.md"
+              [IO.File]::WriteAllText($notes, $entry.Value.Trim())
+              gh release create $tag $exe.FullName "$dir/SHA256SUMS.txt" --target $env:GITHUB_SHA --title "MapleStory CMS062 $tag Portable" --notes-file $notes
               if ($LASTEXITCODE -ne 0) { throw "gh release create failed" }
           }
           gh release view $tag --json tagName,assets

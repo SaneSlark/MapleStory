@@ -9,7 +9,7 @@
 */
 
 function enter(pi) {
-	if (pi.getPlayerCount(230040420) <= 12) {
+	if (pi.getPlayerCount(230040420) < 12) {
 		pi.warp(230040420, "out00");		
 		return true;	
 	} else {

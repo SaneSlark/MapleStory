@@ -9,31 +9,25 @@ importPackage(net.sf.odinms.tools);
 
 function enter(pi) {
 
-if (pi.isLeader() == true) {
 	var eim = pi.getPlayer().getEventInstance();
-	var party = eim.getPlayers();
-	var target;
+	if (eim == null) {
+		pi.sendMessage("请先参加洞穴组队任务。");
+		return false;
+	}
+	if (pi.getParty() == null || !pi.isLeader()) {
+		pi.playerMessage(6, "你不是队长,只有队长才可以决定进入时间.");
+		return false;
+	}
 	var theWay = eim.getProperty("theWay");
-	var target;
-	if (theWay != null) {
-		if (theWay = "light") {
-			target = eim.getMapInstance(240050300); //light
-		} else {
-			target = eim.getMapInstance(240050310); //dark
-		}
-	} else {
+	if (theWay == null) {
 		pi.playerMessage("敲打灯泡来决定你的命运吧！");
 		return false;
 	}
-	var targetPortal = target.getPortal("sp");
-	//Warp the full party into the map...
-	var partyy = pi.getPlayer().getEventInstance().getPlayers();
-	for (var i = 0; i < partyy.size(); i++) {
-			party.get(i).changeMap(target, targetPortal);
+	var target = eim.getMapInstance(String(theWay) == "light" ? 240050300 : 240050310);
+	var portal = target.getPortal("sp");
+	var party = eim.getPlayers();
+	for (var i = 0; i < party.size(); i++) {
+		party.get(i).changeMap(target, portal);
 	}
 	return true;
-	} else {
-	pi.playerMessage(6, "你不是队长,只有队长才可以决定进入时间.");
-	return false;
-	}
 }

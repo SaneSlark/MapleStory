@@ -53,6 +53,10 @@ function start() {
 }
 
 function action(mode, type, selection) {
+	if (mode != 1) {
+		cm.dispose();
+		return;
+	}
 	if (mode == 1)
 		status++;
 	else
@@ -166,7 +170,12 @@ function action(mode, type, selection) {
 			matQty = matQtySet[selectedItem];
 			cost = costSet[selectedItem];
 		}
-		else if (selectedType == 2){ //claw refine
+		else if (!equip && (qty < 1 || qty > 100)) {
+			cm.dispose();
+			return;
+		}
+
+		if (selectedType == 2){ //claw refine
 			var itemSet = new Array(1472001,1472004,1472007,1472008,1472011,1472014,1472018);
 			var matSet = new Array(new Array(4011001,4000021,4003000),new Array(4011000,4011001,4000021,4003000),new Array(1472000,4011001,4000021,4003001),new Array(4011000,4011001,4000021,4003000),new Array(4011000,4011001,4000021,4003000),new Array(4011000,4011001,4000021,4003000),new Array(4011000,4011001,4000030,4003000));
 			var matQtySet = new Array(new Array(1,20,5),new Array(2,1,30,10),new Array(1,3,20,30),new Array(3,2,50,20),new Array(4,2,80,25),new Array(3,2,100,30),new Array(4,2,40,35));
@@ -215,6 +224,8 @@ function action(mode, type, selection) {
 		if (cm.getMeso() < cost * qty)
 			{
 				cm.sendOk("很抱歉,你付不起我的手续费.")
+				cm.dispose();
+				return;
 			}
 			else
 			{
@@ -252,6 +263,11 @@ function action(mode, type, selection) {
 			if (!complete) 
 				cm.sendOk("你没有足够的材料，请准备好材料再来.");
 			else {
+				if (!Packages.net.sf.odinms.server.MapleInventoryManipulator.checkSpace(cm.getC(), item, item == 4003000 ? 15 * qty : qty, "")) {
+					cm.sendOk("请先清理背包，留出存放成品的空间。");
+					cm.dispose();
+					return;
+				}
 				if (mats instanceof Array) {
 					for (var i = 0; i < mats.length; i++){
 						cm.gainItem(mats[i], -matQty[i] * qty);

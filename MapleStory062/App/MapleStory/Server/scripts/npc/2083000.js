@@ -3,8 +3,6 @@
 	located in Florina Beach (110000000)
 */
 
-importPackage(net.sf.odinms.server.maps);
-
 var status = 0;
 
 function start() {
@@ -30,18 +28,9 @@ function action(mode, type, selection) {
 		} else if (status == 1) {
 			cm.sendNextPrev("那我送你进去 #b暗黑龙王洞穴入口 #k吧.")
 		} else if (status == 2) {
-                       if (cm.haveItem(4001083)) {
-				cm.sendOk("对不起，扎昆的象征")
-				cm.dispose();
-			} else {
-				cm.sendYesNo("你确定去 #b暗黑龙王洞穴入口 #k? 好吧，我送你进去！");
-			}
+			cm.sendYesNo("你确定去 #b暗黑龙王洞穴入口 #k? 好吧，我送你进去！");
 		} else if (status == 3) {
-			//var map = cm.getChar().getSavedLocation(SavedLocationType.FLORINA);
-			//if (map == -1) {
-				map = 240050400;
-			//}
-			cm.warp(map, 0);
+			cm.warp(240050400, 0);
 			cm.dispose();
 		}
 	}

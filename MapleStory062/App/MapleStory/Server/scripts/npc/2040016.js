@@ -48,6 +48,10 @@ function start() {
 }
 
 function action(mode, type, selection) {
+	if (mode != 1) {
+		cm.dispose();
+		return;
+	}
 	if (mode == 1)
 		status++;
 	else 
@@ -141,6 +145,11 @@ function action(mode, type, selection) {
 		else
 			qty = selection;
 
+		if (!equip && (qty < 1 || qty > 100)) {
+			cm.dispose();
+			return;
+		}
+
 		if (selectedType == 2){ //helmet refine
 			var itemSet = new Array(1002042,1002041,1002002,1002044,1002003,1002040,1002007,1002052,1002011,1002058,1002009,1002056,1002087,1002088,1002049,1002050,1002047,1002048,1002099,1002098,1002085,1002028,1002022,1002101);
 			var matSet = new Array(new Array(1002001,4011002),new Array(1002001,4021006),new Array(1002043,4011001),new Array(1002043,4011002),new Array(1002039,4011001),new Array(1002039,4011002),new Array(1002051,4011001),new Array(1002051,4011002),new Array(1002059,4011001),new Array(1002059,4011002),
@@ -193,6 +202,8 @@ function action(mode, type, selection) {
 		if (cm.getMeso() < cost * qty)
 			{
 				cm.sendOk("很抱歉,你付不起我的锻造费用.")
+				cm.dispose();
+				return;
 			}
 			else
 			{
@@ -230,6 +241,11 @@ function action(mode, type, selection) {
 			if (!complete) 
 				cm.sendOk("你没有足够的材料哦，凑齐材料在来吧，我等着你.");
 			else {
+				if (!Packages.net.sf.odinms.server.MapleInventoryManipulator.checkSpace(cm.getC(), item, qty, "")) {
+					cm.sendOk("请先清理背包，留出存放成品的空间。");
+					cm.dispose();
+					return;
+				}
 				if (mats instanceof Array) {
 					for (var i = 0; i < mats.length; i++){
 						cm.gainItem(mats[i], -matQty[i] * qty);

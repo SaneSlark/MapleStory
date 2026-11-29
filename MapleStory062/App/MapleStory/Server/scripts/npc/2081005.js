@@ -8,12 +8,18 @@ function start() {
 }
 
 function action(mode, type, selection) {
-	cm.dispose();
+	if (mode != 1) {
+		cm.dispose();
+		return;
+	}
 			if (selection == 1) {
-				if(cm.getMeso() >= 100000000) {
-					cm.gainMeso(-10000000);
+				if(cm.getMeso() >= 10000000) {
+					var before = cm.itemQuantity(2000005);
 					cm.gainItem(2000005, 100);
-					cm.sendOk("谢谢你买了这些，请好好使用吧!");
+					if (cm.itemQuantity(2000005) - before == 100) {
+						cm.gainMeso(-10000000);
+						cm.sendOk("谢谢你买了这些，请好好使用吧!");
+					}
 				} else {
 					cm.sendOk("对不起，你没有足够的钱购买!");
 				}
@@ -22,6 +28,7 @@ function action(mode, type, selection) {
 			if(cm.getMeso() >= 10000000) {
 					cm.gainMeso(-10000000);                        
 					cm.warp(240050400, 0);
+                    cm.dispose();
 }else{
 cm.sendOk("很抱歉,你现在不能进入此洞穴,请确认你有1千万,那时我会考虑让你进去的!");
 cm.dispose();

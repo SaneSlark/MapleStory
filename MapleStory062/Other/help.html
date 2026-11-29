@@ -6,11 +6,11 @@
 *{box-sizing:border-box}body{margin:0;background:#f6f3eb;color:#343b35;font-family:"Microsoft YaHei",sans-serif;line-height:1.85}main{max-width:900px;margin:32px auto;padding:32px;background:#fffdf8;border:1px solid #e2dfd2;border-radius:12px}h1{font-size:28px;color:#356348;margin:0 0 12px}h2{font-size:21px;color:#356348;border-bottom:1px solid #e2dfd2;padding-bottom:8px;margin-top:32px}p{margin:12px 0}li{margin:7px 0}a{color:#356348}code{background:#eeeede;padding:2px 5px;border-radius:4px;overflow-wrap:anywhere}nav{display:flex;flex-wrap:wrap;gap:8px 18px;margin:22px 0}table{width:100%;border-collapse:collapse}th,td{text-align:left;border-bottom:1px solid #e2dfd2;padding:10px}th{background:#f2f4e9}.lead{color:#63715e}.note{padding:12px 16px;background:#f2f4e9;border-left:4px solid #7a9866}@media(max-width:600px){main{margin:0;padding:20px;border:0;border-radius:0}h1{font-size:24px}}
 </style></head><body><main>
 <h1>冒险岛 GMS062 单机便携版</h1>
-<p class="lead">当前发行版 v0.6.2.1 · GMS v062。从新手冒险出发，探索地图、完成任务。</p>
+<p class="lead">当前发行版 v0.6.2.2 · GMS v062。从新手冒险出发，探索地图、完成任务。</p>
 <p><a href="使用说明.txt">文字版使用说明</a> · <a href="../README.md">项目介绍</a></p>
 <nav aria-label="说明目录"><a href="#section-0">游戏介绍</a><a href="#section-1">一键启动</a><a href="#section-2">常用操作</a><a href="#section-3">新手任务提示</a><a href="#section-4">删除角色</a><a href="#section-5">频道、商城与拍卖</a><a href="#section-6">启动画面</a><a href="#section-7">显示模式</a><a href="#section-8">便携与存档备份</a><a href="#section-9">服务端设置</a><a href="#section-10">目录结构</a><a href="#section-11">常见问题与日志</a><a href="#section-12">开发与维护</a><a href="#section-13">Other目录规范</a><a href="#section-14">更新日志</a></nav>
 <h2 id="section-0">游戏介绍</h2>
-<pre style="white-space:pre-wrap;font:inherit;overflow-wrap:anywhere">当前发行版：v0.6.2.1（游戏版本GMS v062）。
+<pre style="white-space:pre-wrap;font:inherit;overflow-wrap:anywhere">当前发行版：v0.6.2.2（游戏版本GMS v062）。
 本包使用GMS062客户端和配套本地服务端，保留中文化及自定义内容。
 从新手地图开始，完成任务、打怪升级、转职和收集装备。
 完整便携安装包已包含客户端、服务端、Java和MySQL，无需另行安装这些组件。
@@ -106,7 +106,15 @@ Source：参与编译的源码、工程文件和build构建输出。
 Tools：实际使用的维护、编译和资源工具及依赖。
 help.html、使用说明.txt：本版本玩家说明，内容同步维护。</pre>
 <h2 id="section-14">更新日志</h2>
-<pre style="white-space:pre-wrap;font:inherit;overflow-wrap:anywhere">2026-10-24 · v0.6.2.1（GMS v062）
+<pre style="white-space:pre-wrap;font:inherit;overflow-wrap:anywhere">2026-11-29 · v0.6.2.2（GMS v062）
+- 启动器逐一验证八个频道端口的进程归属和 v062 握手，改进本包遗留频道进程的识别。
+- 修复天空之城鹤码头时钟缺少中文上午、下午字形的问题，保留航程地图和原有时钟配置。
+- 中文化客户端状态栏的装备、物品、能力和技能提示，保留快捷键信息。
+- 修复鱼王洞穴人数上限、暗黑龙王分岔和出口，以及扎昆等级提示和暗黑龙王入口对扎昆象征的误拦截。
+- 修复闹钟 D 片、黑龙入口药水以及三处制作 NPC 的扣款和交付问题。制作前核对成品空间，原有配方与价格保留。
+- 八个频道的启动与退出已用隔离存档验证，NPC 和传送改动已通过包内 Rhino 流程检查。图形客户端复测仍待完成。
+
+2026-10-24 · v0.6.2.1（GMS v062）
 - 修正皮奥、透德的任务交接与道具扣除，以及任务奖励升级时插入其他NPC对话的问题。
 - 彩虹岛全部地图使用原始经验，覆盖打怪、任务、组队奖励，屏蔽岛上的经验卡、祈祷、会员及声望加成；岛外维持原有经验规则。
 - 补齐并恢复909个历史日期及关联任务的数据，去除日历截止限制；按后续选择关闭75个旧活动与关联任务，并取消麦加的新生任务。关闭记录保留名称及已完成历史。

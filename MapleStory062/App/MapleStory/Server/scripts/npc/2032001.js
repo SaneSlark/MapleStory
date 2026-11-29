@@ -16,6 +16,10 @@ function recoveredOriginalStart() {
 }
 
 function recoveredOriginalAction(mode, type, selection) {
+	if (mode != 1) {
+		cm.dispose();
+		return;
+	}
 	if (mode == 1)
 		status++;
 	else
@@ -36,6 +40,10 @@ function recoveredOriginalAction(mode, type, selection) {
 		cm.sendGetNumber("好吧,那么你想要我去做什么?",1,1,100);
 	}
 	else if (status == 2 && mode == 1) {
+		if (selection < 1 || selection > 100) {
+			cm.dispose();
+			return;
+		}
 		var complete = true;
 		var itemID = 4005004;
 		var matID = 4004004;
@@ -45,6 +53,8 @@ function recoveredOriginalAction(mode, type, selection) {
 		if (cm.getMeso() < cost * selection)
 			{
 				cm.sendOk("很抱歉,我可不会免费帮你锻造.")
+				cm.dispose();
+				return;
 			}
 			else
 			{
@@ -60,6 +70,11 @@ function recoveredOriginalAction(mode, type, selection) {
 			if (!complete) 
 				cm.sendOk("我需要来水晶材料,你也不例外...");
 			else {
+				if (!Packages.net.sf.odinms.server.MapleInventoryManipulator.checkSpace(cm.getC(), itemID, selection, "")) {
+					cm.sendOk("请先清理背包，留出存放成品的空间。");
+					cm.dispose();
+					return;
+				}
 				cm.gainItem(matID, -matQty * selection);	
 				cm.gainMeso(-cost * selection);
 				cm.gainItem(itemID, selection);
