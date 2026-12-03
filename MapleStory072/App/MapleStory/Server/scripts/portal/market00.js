@@ -1,26 +1,25 @@
-/*
-Return from Free Market Script
-*/
+function returnPortal(map, mapId) {
+    if (map == null) return null;
+    var portal = map.getPortal(mapId == 230000000 ? "market01" : "market00");
+    return portal == null ? map.getPortal(0) : portal;
+}
 
 function enter(pi) {
-    var returnMap = pi.getSavedLocation("FREE_MARKET");
+    if (pi.getMapId() != 910000000) return false;
+
+    var mapId = pi.getSavedLocation("FREE_MARKET");
+    var target = mapId >= 0 && mapId != 910000000 ? pi.getMap(mapId) : null;
+    var portal = returnPortal(target, mapId);
+    if (portal == null && mapId != 102000000) {
+        mapId = 102000000;
+        target = pi.getMap(mapId);
+        portal = target == null ? null : target.getPortal(0);
+    }
+    if (portal == null) return false;
+
+    pi.getPlayer().changeMap(target, portal);
+    if (pi.getMapId() != mapId) return false;
+
     pi.clearSavedLocation("FREE_MARKET");
-
-    if (returnMap < 0) {
-	returnMap = 102000000; // to fix people who entered the fm trough an unconventional way
-    }
-    var target = pi.getMap(returnMap);
-    var portal;
-
-    if (returnMap == 230000000) { // aquaroad has a different fm portal - maybe we should store the used portal too?
-	portal = target.getPortal("market01");
-    } else {
-	portal = target.getPortal("market00");
-    }
-    if (portal == null) {
-	portal = target.getPortal(0);
-    }
-    if (pi.getMapId() != target) {
-	pi.getPlayer().changeMap(target, portal);
-    }
+    return true;
 }

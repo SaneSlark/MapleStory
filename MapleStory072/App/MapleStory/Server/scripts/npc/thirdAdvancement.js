@@ -8,7 +8,7 @@ var thirdRoutes={
 };
 var route=null,originalJob=-1,origin=-1,stage=0,done=false;
 function eligibleThird() {
-    if(route==null || cm.getJob()!=originalJob || cm.getLevel()<70)return false;
+    if(route==null || cm.getMapId()!=211000001 || cm.getPlayer().getEventInstance()!=null || cm.getJob()!=originalJob || cm.getLevel()<70)return false;
     for(var i=0;i<route.jobs.length;i++)if(originalJob==route.jobs[i])return true;
     return false;
 }

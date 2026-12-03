@@ -1,10 +1,11 @@
 function enter(pi) {
-    if (pi.getPlayer().getEventInstance() == null) {
+    var player=pi.getPlayer(), instance=player.getEventInstance();
+    if (instance==null || String(instance.getName()).indexOf("OrbisPQ")!=0) {
         pi.playerMessage(5, "\u8bf7\u5148\u901a\u8fc7\u6d3b\u52a8\u5165\u53e3\u8fdb\u5165\u5929\u7a7a\u4e4b\u57ce\u7ec4\u961f\u4efb\u52a1\u3002");
         return false;
     }
 
-        var exitPortal = 0;
+        var exitPortal;
         
         switch(pi.getMapId()) {
             case 920010200:
@@ -34,18 +35,14 @@ function enter(pi) {
             case 920011000:
                 exitPortal = 16;
                 break;
+            default:
+                return false;
         }
 
-        recoveryPortalSound(pi); pi.warp(920010100, exitPortal);
+        var room=instance.getMapInstance(1);
+        var landing=room==null || room.getId()!=920010100?null:room.getPortal(exitPortal);
+        if (landing==null) return false;
+        pi.playPortalSE();
+        player.changeMap(room,landing);
         return true;
-}
-// Adapted for the bundled OdinMS runtime; retain the original quest/item gates.
-function recoveryQuestStarted(pi, id) {
-    return pi.getQuestStatus(id).equals(Packages.net.sf.odinms.client.MapleQuestStatus.Status.STARTED);
-}
-function recoveryQuestCompleted(pi, id) {
-    return pi.getQuestStatus(id).equals(Packages.net.sf.odinms.client.MapleQuestStatus.Status.COMPLETED);
-}
-function recoveryPortalSound(pi) {
-    pi.getPlayer().getClient().getSession().write(Packages.net.sf.odinms.tools.MaplePacketCreator.playSound("Game/Portal"));
 }

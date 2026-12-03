@@ -22,8 +22,7 @@ function start(){
             choices.push(d);
         }
     }
-    if(choices.length==0){cm.sendOk(greeting+"\r\n\r\n当前没有可以交接的普通任务。");finish();return;}
-    cm.sendSimple(greeting+"\r\n"+menu);
+    cm.sendSimple(greeting+"\r\n"+menu+"\r\n#L"+choices.length+"#返回乡村田野#l");
 }
 function showBefore(){
     var text=picked[3][page];
@@ -57,6 +56,7 @@ function action(mode,type,selection){
     if(closed)return;
     if(!validPlace() || mode!=1){finish();return;}
     if(stage=="menu"){
+        if(selection==choices.length){cm.warp(701010320,0);finish();return;}
         if(selection<0 || selection>=choices.length || selection!=Math.floor(selection)){finish();return;}
         picked=choices[selection];
         if(!ready()){cm.sendOk(picked[4] || "任务条件尚未完成，请查看任务栏中的要求。");finish();return;}

@@ -1,26 +1,20 @@
 function enter(pi) {
-    if (pi.getQuestStatus(6240) == 1 || pi.getQuestStatus(6241) == 1) {
-	if (!pi.haveItem(4001113)) {
-	    if (pi.getPlayerCount(921100200) == 0) {
-		pi.playPortalSE();
-		pi.warp(921100200, 0);
-		return true;
-	    } else {
-		pi.playerMessage("已有其他玩家正在进行任务，暂时无法进入。");
-	    }
-	} else {
-	    pi.playerMessage("你已经持有火凤凰的卵，无法再次进入。");
-	}
-    } else if (pi.getQuestStatus(6240) == 2 && pi.getQuestStatus(6241) == 0) {
-	if (!pi.haveItem(4001113)) {
-	    pi.playPortalSE();
-	    pi.warp(921100200, 0);
-	    return true;
-	} else {
-	    pi.playerMessage("你已经持有火凤凰的卵，无法再次进入。" );
-	}
-    } else {
-	pi.playerMessage("无法进入封印之地。");
+    if (pi.getMapId()!=211042200) return false;
+    var first=pi.getQuestStatus(6240), second=pi.getQuestStatus(6241);
+    if (first!=1 && second!=1 && !(first==2 && second==0)) {
+        pi.playerMessage("无法进入封印之地。");
+        return false;
     }
-    return false;
+    if (pi.haveItem(4001113)) {
+        pi.playerMessage("你已持有任务所需的蛋，无需再次进入。");
+        return false;
+    }
+
+    if (pi.getPlayerCount(921100200)>0) {
+        pi.playerMessage("已有其他玩家正在进行任务，暂时无法进入。");
+        return false;
+    }
+    pi.playPortalSE();
+    pi.warp(921100200,0);
+    return true;
 }

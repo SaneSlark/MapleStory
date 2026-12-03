@@ -12,6 +12,7 @@ function start(){
  var route=null,job=cm.getJob();
  for(var i=0;i<trials.length;i++)if(cm.getMapId()==trials[i][0]&&trials[i][1].indexOf(job)>=0)route=trials[i];
  if(route==null||cm.getLevel()<70){cm.sendOk("请由达到70级的对应职业前来接受三转考验。");cm.dispose();return;}
+ if(cm.haveItem(4031057,1)){cm.sendOk("你已经取得力气项链，请回长老公馆继续三转。");cm.dispose();return;}
  if(cm.haveItem(4031059,1)){cm.sendOk("你已经取得黑符，请交给自己的转职教官。");cm.dispose();return;}
  if(!cm.canHold(4031059,1)){cm.sendOk("请先为考验证明留出其他栏空间。");cm.dispose();return;}
  var entrance=cm.getMapFactory().getMap(route[2]),arena=cm.getMapFactory().getMap(route[3]);

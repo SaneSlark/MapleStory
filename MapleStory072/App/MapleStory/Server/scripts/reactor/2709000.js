@@ -17,14 +17,14 @@ function bossAct() {
 	}
 }
 function act(){
-    var map=rm.getMap();if(map.getId()!=270050100)return;
+    var map=rm.getMap();if(map.getId()!=270050100 || rm.getPlayer().getMap()!=map)return;
     var eim=rm.getPlayer().getEventInstance();
-    if(eim!=null && "PinkBeanBattle"!="" && String(eim.getEventManager().getName())!="PinkBeanBattle")return;
-    if(eim!=null && String(eim.getProperty("bossSummoned"))=="true")return;
+    if(eim==null || String(eim.getEventManager().getName())!="PinkBeanBattle")return;
+    if(String(eim.getProperty("bossSummoned"))=="true")return;
     var mobs=map.getAllMonstersThreadsafe().iterator();
     while(mobs.hasNext()){var id=mobs.next().getId();if(id>=8820000 && id<=8820018)return;}
     bossAct();
-    if(eim!=null){eim.setProperty("bossSummoned","true");eim.setProperty("canEnter","false");}
+    if(map.getMonsterById(8820008)!=null){eim.setProperty("bossSummoned","true");eim.setProperty("canEnter","false");}
 }
 
 // Serialize first summons across player-local script engines.

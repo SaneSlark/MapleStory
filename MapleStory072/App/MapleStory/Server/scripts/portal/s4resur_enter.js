@@ -24,22 +24,12 @@
  * @purpose Warps to the Junior Balrog map for the Rush Skill.
  */
 function enter(pi) {
-    if(recoveryQuestStarted(pi, 6134)) {
-        recoveryPortalSound(pi); pi.warp(922020000, 0);
-        return true;
+    if (pi.getMapId()!=220070400) return false;
+    if (pi.getQuestStatus(6134)!=1) {
+        pi.playerMessage(5,"请先接取复活术的任务。");
+        return false;
     }
-    
-    pi.playerMessage(5, "\u4e00\u80a1\u795e\u79d8\u7684\u529b\u91cf\u963b\u6b62\u4e86\u4f60\u8fdb\u5165\u3002");
-    return false;
-}
-
-// Adapted for the bundled OdinMS runtime; retain the original quest/item gates.
-function recoveryQuestStarted(pi, id) {
-    return pi.getQuestStatus(id).equals(Packages.net.sf.odinms.client.MapleQuestStatus.Status.STARTED);
-}
-function recoveryQuestCompleted(pi, id) {
-    return pi.getQuestStatus(id).equals(Packages.net.sf.odinms.client.MapleQuestStatus.Status.COMPLETED);
-}
-function recoveryPortalSound(pi) {
-    pi.getPlayer().getClient().getSession().write(Packages.net.sf.odinms.tools.MaplePacketCreator.playSound("Game/Portal"));
+    pi.playPortalSE();
+    pi.warp(922020000,0);
+    return true;
 }

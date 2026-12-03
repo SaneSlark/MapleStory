@@ -47,6 +47,15 @@ function commit(){
         cm.dispose();client.removeClickedNPC();
         q.complete(player,npc,java.lang.Integer.valueOf(rewardIndex),false);
     }else if(picked[1]==0)cm.startClientNpcQuest(picked[0]);
+    else if(picked[0]==8546){
+        // Act points nextQuest at 8546 itself. Apply its rewards without reopening it.
+        var quest=Packages.server.quest.MapleQuest.getInstance(8546);
+        var player=cm.getPlayer(), npc=cm.getNpc(), client=cm.getClient();
+        cm.dispose();client.removeClickedNPC();
+        quest.complete(player,npc,null,false);
+        if(cm.getQuestStatus(8546)==2)cm.sendOk("材料收好了。再和我聊聊，就可以取参鸡汤。");
+        else cm.sendOk("还没有交付成功，请确认材料和背包空间。");
+    }
     else cm.completeClientNpcQuest(picked[0]);
 }
 function accepted(){

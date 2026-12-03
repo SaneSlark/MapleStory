@@ -1,14 +1,8 @@
 function enter(pi) {
-    recoveryPortalSound(pi); pi.warp(926100401, 0); //next
-    return true;
-}
-// Adapted for the bundled OdinMS runtime; retain the original quest/item gates.
-function recoveryQuestStarted(pi, id) {
-    return pi.getQuestStatus(id).equals(Packages.net.sf.odinms.client.MapleQuestStatus.Status.STARTED);
-}
-function recoveryQuestCompleted(pi, id) {
-    return pi.getQuestStatus(id).equals(Packages.net.sf.odinms.client.MapleQuestStatus.Status.COMPLETED);
-}
-function recoveryPortalSound(pi) {
-    pi.getPlayer().getClient().getSession().write(Packages.net.sf.odinms.tools.MaplePacketCreator.playSound("Game/Portal"));
+    if (pi.getMapId()!=926100400) return false;
+    var player=pi.getPlayer(), event=player.getEventInstance();
+    if (event==null) return false;
+    var manager=event.getEventManager();
+    if (String(manager.getName())!="Romeo") return false;
+    return manager.getIv().invokeFunction("portalById",event,player,pi.getPortal());
 }

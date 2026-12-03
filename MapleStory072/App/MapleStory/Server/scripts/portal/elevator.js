@@ -32,24 +32,15 @@
 **/
 
 function enter(pi) {
-	if(pi.getPlayer().getMapId() == 222020100) {
-		if(pi.getPlayer().getClient().getChannelServer().getEventSM().getEventManager("elevator").getProperty("isDown").equals("true")) {
-			pi.warp(222020110, "sp");
-			return true;
-		} else {
-			pi.playerMessage("电梯现在无法乘坐，请稍后再试。");
-			return false;
-		}
-	} else if(pi.getPlayer().getMapId() == 222020200) {
-		if(pi.getPlayer().getClient().getChannelServer().getEventSM().getEventManager("elevator").getProperty("isUp").equals("true")) {
-			pi.warp(222020210, "sp");
-			return true;
-		} else {
-			pi.playerMessage("电梯现在无法乘坐，请稍后再试。");
-			return false;
-		}
-	} else {
-		pi.playerMessage("你发现了一个BUG！请把这个问题报告给管理员。");
-		return false;
-	}
+    var source=pi.getMapId();
+    if (source!=222020100 && source!=222020200) return false;
+
+    var elevator=pi.getEventManager("elevator");
+    var lower=source==222020100;
+    if (elevator==null || String(elevator.getProperty(lower?"isDown":"isUp"))!="true") {
+        pi.playerMessage("电梯现在无法乘坐，请稍后再试。");
+        return false;
+    }
+    pi.warp(lower?222020110:222020210, "sp");
+    return true;
 }

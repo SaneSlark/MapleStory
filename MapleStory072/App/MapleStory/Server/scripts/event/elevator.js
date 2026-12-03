@@ -45,8 +45,8 @@ function onDown() {
 
 function goingUp() {
     if(elevatorCancelled)return;
-	warpToM();
 	em.setProperty("isDown","false");
+	warpToM();
 	queueElevator("onUp", 50000);
 	//em.getChannelServer().getMapFactory().getMap(222020100).setReactorState();
 }
@@ -65,8 +65,8 @@ function onUp() {
 
 function goingDown() {
     if(elevatorCancelled)return;
-	warpToM();
 	em.setProperty("isUp","false");
+	warpToM();
 	queueElevator("onDown", 50000);
 	//em.getChannelServer().getMapFactory().getMap(222020200).setReactorState();
 }

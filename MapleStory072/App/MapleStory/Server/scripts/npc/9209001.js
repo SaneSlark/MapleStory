@@ -13,6 +13,20 @@ function action(mode,type,selection){
  }
  state=2;
  var map=markets[Math.floor(Math.random()*markets.length)];
- if(cm.getMap(map)==null){cm.sendOk("暂时无法前往集市，请稍后再试。");cm.dispose();return;}
- cm.saveLocation("EVENT");cm.warp(map,0);cm.dispose();
+ var target=cm.getMap(map);
+ var arrival=target==null ? null : target.getPortal(0);
+ if(arrival==null){cm.sendOk("暂时无法前往集市，请稍后再试。");cm.dispose();return;}
+ var player=cm.getPlayer();
+ var slot=Packages.server.maps.SavedLocationType.EVENT;
+ var previous=player.getSavedLocation(slot);
+ player.saveLocation(slot,origin);
+ try {
+  player.changeMapPortal(target,arrival);
+ } finally {
+  if(cm.getMapId()!=map){
+   if(previous==null || previous<0)player.clearSavedLocation(slot);
+   else player.saveLocation(slot,previous);
+  }
+  cm.dispose();
+ }
 }

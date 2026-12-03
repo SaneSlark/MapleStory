@@ -8,14 +8,14 @@ function bossAct() {
 	}
 }
 function act(){
-    var map=rm.getMap();if(map.getId()!=240060200)return;
+    var map=rm.getMap();if(map.getId()!=240060200 || rm.getPlayer().getMap()!=map)return;
     var eim=rm.getPlayer().getEventInstance();
-    if(eim!=null && "HorntailBattle"!="" && String(eim.getEventManager().getName())!="HorntailBattle")return;
-    if(eim!=null && (String(eim.getProperty("bossSummoned"))=="true"||String(eim.getProperty("head0"))!="clear"||String(eim.getProperty("head1"))!="clear"))return;
+    if(eim==null || String(eim.getEventManager().getName())!="HorntailBattle")return;
+    if((String(eim.getProperty("bossSummoned"))=="true"||String(eim.getProperty("head0"))!="clear"||String(eim.getProperty("head1"))!="clear"))return;
     var mobs=map.getAllMonstersThreadsafe().iterator();
     while(mobs.hasNext()){var id=mobs.next().getId();if(id>=8810000 && id<=8810026)return;}
     bossAct();
-    if(eim!=null){eim.setProperty("bossSummoned","true");eim.setProperty("canEnter","false");}
+    if(map.getMonsterById(8810026)!=null){eim.setProperty("bossSummoned","true");eim.setProperty("canEnter","false");}
 }
 
 // Serialize first summons across player-local script engines.

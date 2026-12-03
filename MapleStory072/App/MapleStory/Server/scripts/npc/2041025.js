@@ -7,10 +7,24 @@ function action(mode,type,selection){
     if(selection==1){
         if(cm.getMeso()<5000000)cm.sendOk("需要5,000,000金币。");
         else if(!cm.canHold(4031179,1))cm.sendOk("请先在背包中留出位置。");
-        else{cm.gainItem(4031179,1);cm.gainMeso(-5000000);}
+        else{
+            var player=cm.getPlayer();
+            var before=player.getItemQuantity(4031179,false);
+            cm.gainItem(4031179,1);
+            if(player.getItemQuantity(4031179,false)==before+1)cm.gainMeso(-5000000);
+            else cm.sendOk("D片未发放成功，请稍后再试。");
+        }
     }else if(selection==2 || selection==3){
-        var origin=cm.getPlayer().getMap();cm.warp(selection==2?220000000:220080000,0);
-        if(origin.getCharactersSize()==0 && origin.getAllMonstersThreadsafe().size()==0)origin.resetReactors();
+        var arena=cm.getPlayer().getMap();
+        var destination=selection==2?220000000:220080000;
+        cm.warp(destination,0);
+        if(cm.getMapId()==destination){
+            // Match the arena lock used by normal and speed-run admission.
+            var resetIfEmpty=new Packages.org.mozilla.javascript.Synchronizer(function(){
+                if(arena.getCharactersSize()==0 && arena.getAllMonstersThreadsafe().size()==0)arena.resetReactors();
+            },arena);
+            resetIfEmpty();
+        }
     }
     cm.dispose();
 }

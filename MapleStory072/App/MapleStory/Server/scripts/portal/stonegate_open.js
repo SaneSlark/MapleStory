@@ -19,7 +19,6 @@
     along with this program.  If not, see <http://www.gnu.org/licenses/>.
  */
 
-importPackage(net.sf.odinms.server.maps);
 
 /*
 Stage 2: Key door - Guild Quest
@@ -28,12 +27,19 @@ Stage 2: Key door - Guild Quest
 */
 
 function enter(pi) {
-        if (pi.getPlayer().getMap().getReactorByName("stonegate").getState() == 1) {
-                pi.warp(990000430);
-                return true;
-        }
-        else {
-                pi.playerMessage("门还被堵着。");
-                return false;
-        }
+    if (pi.getMapId()!=990000400) return false;
+    var player=pi.getPlayer(), event=player.getEventInstance();
+    if (event==null || String(event.getName()).indexOf("GuildQuest")!=0) return false;
+    if (String(event.getProperty("phase"))=="ending" || player.getMap()!=event.getMapInstance(5)) return false;
+
+    var gate=player.getMap().getReactorByName("stonegate");
+    if (gate==null || gate.getState()!=1) {
+        pi.playerMessage("门还被堵着。");
+        return false;
+    }
+    var room=event.getMapInstance(9);
+    var landing=room==null || room.getId()!=990000430?null:room.getPortal(0);
+    if (landing==null) return false;
+    player.changeMap(room,landing);
+    return true;
 }

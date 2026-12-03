@@ -32,6 +32,18 @@ function showMenu(text){choices=[];var match,pattern=/#L(-?\d+)#/g;while((match=
 
 importPackage(net.sf.odinms.client);
 
+var oldSwordPages=[["是#b#t1302014##k呀...几十年前，我听说特里斯坦牺牲的消息时,当时我真的无法相信。那时候帮他做#b#t1302014##k的人就是我。我相信用这把剑他能打退任何怪物。后来又听说这把剑变了…难道变旧了？", "你想唤醒这把剑吗？那可不是件容易的事。不但需要稀有而名贵的材料，还需要很难寻找的卷轴。如果你还想唤醒这把剑，就注意听好我说的材料，必须都拿来。说实话，我对你不是太有信心…", "需要#b#t4021009##k、#b#t4003002##k、#b#t4001005##k、#b#t4001006##k各一个。但我也不知道怎么才能得到这些材料。啊，对了！守卫迷宫入口的#p1040001#肯定知道些什么。你还是快去收集材料吧。"], ["哎呀！1个#b#t4021009##k ，1个#b#t4003002##k，1个#b#t4001005##k，1个#b#t4001006##k。你真的都收集完了！好，你稍等一会儿。我好久没用过这个的技术了，能不能成功还说不准。但是用这些材料，肯定能够把#b#t1302014##k唤醒。"]];
+var oldSwordBlocked="虽然我已经年纪大了，但你还不能欺骗我。你应该拿#b#t4021009##k、#b#t4003002##k、#b#t4001005##k、#b#t4001006##k各一个。你肯定还没收集完这些材料。";
+var oldSwordPage=0, oldSwordFinishing=false;
+var oldSwordQuest=2048;
+var oldSwordSelection=4;
+
+function showOldSwordPage() {
+    var pages=oldSwordPages[oldSwordFinishing ? 1 : 0];
+    if(oldSwordPage<pages.length-1)cm.sendNext(pages[oldSwordPage]);
+    else cm.sendYesNo(pages[oldSwordPage]);
+}
+
 var status = 0;
 var selectedType = -1;
 var selectedItem = -1;
@@ -62,9 +74,45 @@ function action(mode, type, selection) {
 			selStr += "\r\n#L" + i + "# " + options[i] + "#l";
 		}
 			
-		showMenu(selStr);
-	}
-	else if (status == 1 && mode == 1) {
+        if(origin==105040300 && cm.getNpc()==1061000){
+            var quest=Packages.server.quest.MapleQuest.getInstance(oldSwordQuest);
+            if(cm.getQuestStatus(oldSwordQuest)==1 || quest.canStart(cm.getPlayer(),cm.getNpc())){
+                selStr+="\r\n#L"+oldSwordSelection+"#旧战剑唤醒办法#l";
+            }
+        }
+        showMenu(selStr);
+    }
+    else if(status==1 && selection==oldSwordSelection){
+        var quest=Packages.server.quest.MapleQuest.getInstance(oldSwordQuest);
+        oldSwordFinishing=cm.getQuestStatus(oldSwordQuest)==1;
+        if(oldSwordFinishing && !quest.canComplete(cm.getPlayer(),cm.getNpc())){
+            cm.sendOk(oldSwordBlocked);
+            close();return;
+        }
+        if(!oldSwordFinishing && !quest.canStart(cm.getPlayer(),cm.getNpc())){
+            close();return;
+        }
+        oldSwordPage=0;
+        status=100;
+        showOldSwordPage();
+    }
+    else if(status==101){
+        oldSwordPage++;
+        if(oldSwordPage<oldSwordPages[oldSwordFinishing ? 1 : 0].length){
+            status=100;
+            showOldSwordPage();return;
+        }
+        done=true;
+        var quest=Packages.server.quest.MapleQuest.getInstance(oldSwordQuest);
+        if(oldSwordFinishing && quest.canComplete(cm.getPlayer(),cm.getNpc())){
+            cm.completeClientNpcQuest(oldSwordQuest);return;
+        }
+        if(!oldSwordFinishing && quest.canStart(cm.getPlayer(),cm.getNpc())){
+            cm.startClientNpcQuest(oldSwordQuest);return;
+        }
+        close();
+    }
+    else if (status == 1 && mode == 1) {
 		selectedType = selection;
 		var selStr;
 		var shoes;

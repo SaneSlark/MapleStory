@@ -320,7 +320,55 @@ var bosses = 0;
 
 importPackage(net.sf.odinms.client);
 
+var originalBossMaps = bossmaps;
+var originalMonsterMaps = monstermaps;
+var movedBossMaps = {"220040400": "#r46级#b  时间之路<4>", "230030100": "#r22级#b  蘑菇珊瑚山丘", "261010101": "研究所201号", "261020100": "#r47级#b  研究所A-1 地区", "500010100": "#r21级#b  癞蛤蟆莲花池", "682000603": "#r40级#b  房间D-图书室"};
+var auctionBossCorrections = {"104030001": 104000400, "105040200": 101030404, "260010001": 260010201, "100040101": 100040105, "230010100": 110040000, "221040201": 221040301, "104040002": 103000804, "221020400": 221020701, "200040000": 920010800, "251010403": 925100500};
+var auctionBossLabels = {"104000400": "海岸草丛Ⅲ（红蜗牛王）", "101030404": "东部岩山Ⅴ（树妖王）", "110040000": "阳光沙滩（巨居蟹）", "250010304": "流浪熊的地盘（肯德熊）", "200010300": "天空楼梯Ⅱ（艾利杰）", "250010503": "妖怪森林（妖怪禅师）", "222010310": "月岭（九尾狐）", "107000300": "鳄鱼潭Ⅰ（多尔）", "100040105": "巫婆森林Ⅰ（浮士德）", "220050100": "时间漩涡（提莫）", "221040301": "哥雷草原（朱诺）", "240040401": "大海兽 峡谷（大海兽 ）", "260010201": "仙人掌爸爸沙漠（大宇）", "261030000": "研究所地下秘密通道（吉米拉）", "230020100": "海草之塔（歇尔夫）", "261020300": "研究所C-1 地区（自动警备系统）", "261020401": "禁止出入(除相关者外)（迪特和罗伊）", "250020300": "上级修炼场（仙人玩偶）", "211050000": "寒冰平原（雪山魔女）", "261010003": "研究所103号（陆陆猫）", "222010300": "狐狸山坡（书生鬼）", "251010101": "六十年药草地（青竹武士）", "211041400": "死亡之林Ⅳ（黑山老妖）", "211040101": "雪人谷（驮狼雪人）", "674030200": "叛徒的房间（盖福克斯）", "100000005": "铁甲猪公园Ⅲ（蘑菇王）", "105070002": "蘑菇王之墓（僵尸蘑菇王）", "105090900": "被诅咒的寺院（蝙蝠怪）", "261020400": "研究所C-2 地区（陆陆猫）", "800010100": "天皇殿堂（蓝蘑菇王）", "240020402": "喷火龙栖息地（火焰龙）", "240020101": "格瑞芬多森林（天鹰）", "220060400": "怪异的回廊（时间门神）", "220070400": "消失的回廊（黑甲凶灵）", "230040420": "皮亚奴斯洞穴（皮亚奴斯）", "270010500": "追忆之路5（多多）", "270020500": "后悔之路5（玄冰独角兽）", "270030500": "忘却之路5（雷卡）", "103000804": "组队训练场<最后阶段>（绿水灵王）", "221020701": "隐藏的塔（战甲吹泡泡鱼）", "920010800": "雅典娜禁地<庭园>（远古精灵）", "925100500": "海盗船长的威严（老海盗）", "105090310": "开往魔法密林（蝙蝠魔）", "221030100": "怪兽地区（外星章鱼闪电棒）", "222010002": "深山凶宅（绿色鬼怪）", "222010102": "深山凶宅（黄色鬼怪）", "800020200": "深山凶宅（蓝色鬼怪）"};
+
+// Mob.wz levels for destinations without an original menu level.
+var auctionAddedBossLevels = {
+    200010300: 83, 107000300: 65, 261030000: 85, 230020100: 45,
+    261020300: 75, 261020401: 80, 250020300: 59, 211050000: 64,
+    261010003: 63, 222010300: 62, 251010101: 68, 211041400: 65,
+    674030200: 10
+};
+
+function auctionBossCatalog() {
+    var result = [], listed = {};
+    for (var i=0; i<originalBossMaps.length; i++) {
+        var old = originalBossMaps[i];
+        if (movedBossMaps[old[0]]) continue;
+        var id = auctionBossCorrections[old[0]] || old[0];
+        if (!listed[id]) {
+            var label = auctionBossLabels[id]
+                ? old[2].replace(/^(#r\d+[^#]*#b  ).*/, "$1" + auctionBossLabels[id])
+                : old[2];
+            result.push([id, old[1], label]);
+            listed[id] = true;
+        }
+    }
+    for (var key in auctionBossLabels) {
+        if (!listed[key]) {
+            var label = "#r" + auctionAddedBossLevels[key] + "级#b  " + auctionBossLabels[key];
+            result.push([Number(key), 0, label]);
+        }
+    }
+    return sortAuctionMapsByLevel(result);
+}
+
+function auctionTrainingCatalog() {
+    var result = originalMonsterMaps.slice(), listed = {};
+    for (var i=0; i<result.length; i++) listed[result[i][0]] = true;
+    for (var id in movedBossMaps) {
+        if (!listed[id]) result.push([Number(id), 0, movedBossMaps[id]]);
+    }
+    return sortAuctionMapsByLevel(result);
+}
+
 function start() {
+    monstermaps = cm.getNpc()==9010000 ? auctionTrainingCatalog() : originalMonsterMaps;
+    bossmaps = cm.getNpc()==9010000 ? auctionBossCatalog() : originalBossMaps;
 	status = -1;
 	action(1, 0, 0);
 }
@@ -376,6 +424,8 @@ function action(mode, type, selection) {
                    }
                }
             else if (status == 2) {
+                var list=towns==1?townmaps:monsters==1?monstermaps:bossmaps;
+                if(selection!=Math.floor(selection)||selection<0||selection>=list.length){cm.dispose();return;}
                 if (towns == 1) {
                 cm.sendYesNo("你确定要去 " + townmaps[selection][2] + "#k ？");
 		chosenMap = selection;
@@ -412,6 +462,12 @@ function action(mode, type, selection) {
                     cm.dispose();
                 }
                 else if (bosses == 2) {
+                    if (cm.getNpc() == 9010000) {
+                        bosses = 0;
+                        enterAuctionBoss(bossmaps[chosenMap][0]);
+                        cm.dispose();
+                        return;
+                    }
                     if(cm.getMeso()>=bossmaps[chosenMap][1]){
                 		cm.warp(bossmaps[chosenMap][0], 0);
                 		cm.gainMeso(-bossmaps[chosenMap][1]);
@@ -426,3 +482,21 @@ function action(mode, type, selection) {
 }
 
 var pq072OriginalStart=start;start=function(){if(cm.getMapId()==990000900){cm.dispose();cm.openNpc(9040010,"guildquest1_bonus");return;}pq072OriginalStart();};
+
+function enterAuctionBoss(mapId) {
+    var event=cm.getEventManager("AuctionBossDirect");
+    if(event==null){
+        cm.sendOk("Boss 副本服务暂不可用，请稍后重试。");
+        return;
+    }
+    try {
+        var result=String(event.getIv().invokeFunction("enterFromAuction",cm.getPlayer(),mapId));
+        if(result=="field") {
+            cm.warp(mapId,0);
+        } else if(result!="entered") {
+            cm.sendOk("暂时无法进入该副本，请稍后重试。");
+        }
+    } catch(error) {
+        cm.sendOk("进入副本失败，请稍后重试。");
+    }
+}

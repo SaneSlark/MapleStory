@@ -1,5 +1,7 @@
 function enter(pi) {
-    if (pi.haveItem(4031870) && pi.getPlayer().getSkillLevel(5121010) <= 0) {
+    var keyQuest=pi.getQuestStatus(6361);
+    if (pi.getJob()==512 && ((keyQuest==1 && pi.haveItem(4031870,1)) ||
+        (keyQuest==2 && pi.getQuestStatus(6363)!=2))) {
 	pi.warp(922020300, 0);
 	return true;
     }

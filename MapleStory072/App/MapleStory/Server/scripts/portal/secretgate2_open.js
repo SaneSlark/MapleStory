@@ -19,7 +19,6 @@
     along with this program.  If not, see <http://www.gnu.org/licenses/>.
  */
 
-importPackage(net.sf.odinms.server.maps);
 
 /*
 Stage 4: Mark of Evil Door - Guild Quest
@@ -28,12 +27,18 @@ Stage 4: Mark of Evil Door - Guild Quest
 */
 
 function enter(pi) {
-        if (pi.getPlayer().getMap().getReactorByName("secretgate2").getState() == 1) {
-                pi.warp(990000631,1);
-                return true;
-        }
-        else {
-                pi.playerMessage("这扇门是关着的。");
-                return false;
-        }
+    if (pi.getMapId()!=990000630) return false;
+    var player=pi.getPlayer(), event=player.getEventInstance();
+    if (event==null || String(event.getName()).indexOf("GuildQuest")!=0) return false;
+    if (String(event.getProperty("phase"))=="ending" || player.getMap()!=event.getMapInstance(19)) return false;
+    var gate=player.getMap().getReactorByName("secretgate2");
+    if (gate==null || gate.getState()!=1) {
+        pi.playerMessage("这扇门是关着的。");
+        return false;
+    }
+    var room=event.getMapInstance(20);
+    var landing=room==null || room.getId()!=990000631?null:room.getPortal(1);
+    if (landing==null) return false;
+    player.changeMap(room,landing);
+    return true;
 }

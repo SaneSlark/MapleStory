@@ -29,6 +29,8 @@ try {
             Copy-Item -LiteralPath $entry.FullName -Destination $destination
         }
     }
+    New-Item -ItemType Directory -Path (Join-Path $packageRoot 'Other') | Out-Null
+    Copy-Item -LiteralPath (Join-Path $root 'Other\使用说明.txt') -Destination (Join-Path $packageRoot 'Other')
     Get-ChildItem -LiteralPath $root -Filter '*.exe' -File | ForEach-Object {
         Copy-Item -LiteralPath $_.FullName -Destination $packageRoot
     }

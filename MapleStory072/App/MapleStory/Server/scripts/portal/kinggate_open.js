@@ -19,7 +19,6 @@
     along with this program.  If not, see <http://www.gnu.org/licenses/>.
  */
 
-importPackage(net.sf.odinms.server.maps);
 
 /*
 Stage 5: Door before Ergoth - Guild Quest
@@ -28,15 +27,20 @@ Stage 5: Door before Ergoth - Guild Quest
 */
 
 function enter(pi) {
-        if (pi.getPlayer().getMap().getReactorByName("kinggate").getState() == 1) {
-                pi.warp(990000900);
-                if (pi.getPlayer().getEventInstance().getProperty("boss") != null && pi.getPlayer().getEventInstance().getProperty("boss").equals("true")) {
-                        pi.changeMusic("Bgm10/Eregos");
-                }
-                return true;
-        }
-        else {
-                pi.playerMessage("这扇门是关着的。");
-                return false;
-        }
+    if (pi.getMapId()!=990000800) return false;
+    var player=pi.getPlayer(), event=player.getEventInstance();
+    if (event==null || String(event.getName()).indexOf("GuildQuest")!=0) return false;
+    if (String(event.getProperty("phase"))=="ending" || player.getMap()!=event.getMapInstance(24)) return false;
+
+    var gate=player.getMap().getReactorByName("kinggate");
+    if (gate==null || gate.getState()!=1) {
+        pi.playerMessage("这扇门是关着的。");
+        return false;
+    }
+    var room=event.getMapInstance(25);
+    var landing=room==null || room.getId()!=990000900?null:room.getPortal(0);
+    if (landing==null) return false;
+    player.changeMap(room,landing);
+    if (String(event.getProperty("boss"))=="true") pi.changeMusic("Bgm10/Eregos");
+    return true;
 }

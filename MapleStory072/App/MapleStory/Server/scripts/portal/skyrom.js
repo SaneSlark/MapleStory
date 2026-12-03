@@ -19,9 +19,9 @@
 */
 
 function enter(pi) {
-    if(recoveryQuestStarted(pi, 3935) && !pi.haveItem(4031574, 1)) {
+    if(pi.getQuestStatus(3935)==1 && !pi.haveItem(4031574, 1)) {
         if(pi.getMap(926000010).playerCount() == 0) {
-            recoveryPortalSound(pi); pi.warp(926000010, 0);
+            pi.playPortalSE(); pi.warp(926000010, 0);
             return true;
         } else {
             pi.playerMessage(5, "\u5df2\u6709\u5176\u4ed6\u73a9\u5bb6\u5728\u8fd9\u5f20\u5730\u56fe\u4e2d\u8fdb\u884c\u6311\u6218\u3002");
@@ -30,15 +30,4 @@ function enter(pi) {
     } else {
         return false;
     }
-}
-
-// Adapted for the bundled OdinMS runtime; retain the original quest/item gates.
-function recoveryQuestStarted(pi, id) {
-    return pi.getQuestStatus(id).equals(Packages.net.sf.odinms.client.MapleQuestStatus.Status.STARTED);
-}
-function recoveryQuestCompleted(pi, id) {
-    return pi.getQuestStatus(id).equals(Packages.net.sf.odinms.client.MapleQuestStatus.Status.COMPLETED);
-}
-function recoveryPortalSound(pi) {
-    pi.getPlayer().getClient().getSession().write(Packages.net.sf.odinms.tools.MaplePacketCreator.playSound("Game/Portal"));
 }

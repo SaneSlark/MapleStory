@@ -23,21 +23,27 @@
 MiniDungeon - Rabbit
 */ 
 
-var baseid = 221023400;
-var dungeonid = 221023401;
-var dungeons = 30;
+var entrance=221023400, firstRoom=221023401, lastRoom=221023425;
 
 function enter(pi) {
-	if (pi.getMapId() == baseid) {
-	    for(var i = 0; i < dungeons; i++) {
-		if (pi.getPlayerCount(dungeonid + i) == 0) {
-		    pi.warp(dungeonid + i, 0);
-		    return true;
-		}
-	    }
-	    pi.playerMessage(5, "现在所有的迷你地城都在使用中，请稍后再试。");
-	} else {
-	pi.warp(baseid, "MD00");
-	}
-	return true;
+    var origin=pi.getMapId();
+    if (origin>=firstRoom && origin<=lastRoom) {
+        pi.warp(entrance,"MD00");
+        return true;
+    }
+    if (origin!=entrance || pi.getPlayer().getEventInstance()!=null) return false;
+
+    for (var id=firstRoom; id<=lastRoom; id++) {
+        var room=pi.getMap(id);
+        if (room==null || room.getPortal(0)==null || room.getCharactersSize()!=0) continue;
+        var tryRoom=new Packages.org.mozilla.javascript.Synchronizer(function(){
+            if (room.getCharactersSize()!=0) return false;
+            pi.warp(id,0);
+            return pi.getMapId()==id;
+        },room);
+        if (tryRoom()) return true;
+        if (pi.getMapId()!=entrance) return false;
+    }
+    pi.playerMessage(5,"现在没有可进入的迷你地城，请稍后再试。");
+    return false;
 }

@@ -24,29 +24,15 @@
  * @purpose Warps to the Forgotten Passage and gives you the needed item for the resurrection.
  */
 function enter(pi) {
-    if(recoveryQuestStarted(pi, 6134)) {
-        if(pi.canHold(4031448)) {
-            pi.gainItem(4031448, 1);
-            recoveryPortalSound(pi); pi.warp(220070400, 3);
-        
-            return true;
-        } else {
-            pi.playerMessage(5, "\u8bf7\u5728\u5176\u4ed6\u680f\u4e2d\u7559\u51fa\u7a7a\u4f4d\uff0c\u4ee5\u9886\u53d6\u4efb\u52a1\u9053\u5177\u3002");
+    if (pi.getMapId()!=922020000) return false;
+    if (pi.getQuestStatus(6134)==1 && !pi.haveItem(4031448,1)) {
+        if (!pi.canHold(4031448,1)) {
+            pi.playerMessage(5,"请在其他栏留出空位，以领取任务道具。");
             return false;
         }
-    } else {
-        recoveryPortalSound(pi); pi.warp(220070400, 3);
-        return true;
+        pi.gainItem(4031448,1);
     }
-}
-
-// Adapted for the bundled OdinMS runtime; retain the original quest/item gates.
-function recoveryQuestStarted(pi, id) {
-    return pi.getQuestStatus(id).equals(Packages.net.sf.odinms.client.MapleQuestStatus.Status.STARTED);
-}
-function recoveryQuestCompleted(pi, id) {
-    return pi.getQuestStatus(id).equals(Packages.net.sf.odinms.client.MapleQuestStatus.Status.COMPLETED);
-}
-function recoveryPortalSound(pi) {
-    pi.getPlayer().getClient().getSession().write(Packages.net.sf.odinms.tools.MaplePacketCreator.playSound("Game/Portal"));
+    pi.playPortalSE();
+    pi.warp(220070400,3);
+    return true;
 }

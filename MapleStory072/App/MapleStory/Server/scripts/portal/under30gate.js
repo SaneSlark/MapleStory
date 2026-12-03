@@ -19,7 +19,6 @@
     along with this program.  If not, see <http://www.gnu.org/licenses/>.
  */
 
-importPackage(net.sf.odinms.server.maps);
 
 /*
 Warp to Sharen III's Grave - Guild Quest
@@ -30,12 +29,17 @@ Save location to return.
 */
 
 function enter(pi) {
-        if (pi.getPlayer().getLevel() <= 30) {
-                pi.warp(990000640, 1);
-                return true;
-        }
-        else {
-                pi.playerMessage("你不能越过这里继续前进。");
-                return false;
-        }
+    if (pi.getMapId()!=990000600) return false;
+    var player=pi.getPlayer(), event=player.getEventInstance();
+    if (event==null || String(event.getName()).indexOf("GuildQuest")!=0) return false;
+    if (String(event.getProperty("phase"))=="ending" || player.getMap()!=event.getMapInstance(15)) return false;
+    if (player.getLevel()>30) {
+        pi.playerMessage("你不能越过这里继续前进。");
+        return false;
+    }
+    var room=event.getMapInstance(21);
+    var landing=room==null || room.getId()!=990000640?null:room.getPortal(1);
+    if (landing==null) return false;
+    player.changeMap(room,landing);
+    return true;
 }

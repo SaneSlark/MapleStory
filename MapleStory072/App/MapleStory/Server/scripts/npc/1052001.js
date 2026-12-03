@@ -81,14 +81,22 @@ function qOrigAction(mode, type, selection) {
 						cm.sendNext("你目前所做出的进步真的很让人吃惊.");
 					}
 				} else if ((cm.getLevel()>=70 && Math.floor(cm.getJob()/100)==4 && cm.getJob()%10==0)) {
-					legacyComplete(100101);
-					if ((cm.getQuestStatus(100101) == MapleQuestStatus.Status.COMPLETED)) {
-						cm.sendOk("那么，请把这个转交给#b艾瑞克#k。");
-					} else {
-						cm.sendOk("嘿, " + cm.getChar().getName() + "! 我需要一个#b黑珠#k. 去找到次元之门吧.");
-						legacyStart(100101);
-					}
-					cm.dispose();
+					if (cm.haveItem(4031057,1)) {
+                        cm.sendOk("你已经取得#b#t4031057##k，请回长老公馆继续三转。");
+                    } else if (cm.haveItem(4031059,1)) {
+                        if (!cm.canHold(4031057,1)) {
+                            cm.sendOk("请先为力气项链留出其他栏空间。");
+                        } else {
+                            cm.gainItem(4031059,-1);
+                            cm.gainItem(4031057,1);
+                            legacyState(100101,2);
+                            cm.sendOk("把#b#t4031057##k交给长老公馆的转职长老。");
+                        }
+                    } else {
+                        legacyStart(100101);
+                        cm.sendOk("请到#m107000402#寻找#p1061009#，击败分身并带回#b#t4031059##k。");
+                    }
+                    cm.dispose();
 				} else {
 					cm.sendOk("你的选择是明智的.");
 					cm.dispose();
@@ -155,6 +163,21 @@ function action(mode, type, selection) {
 /* CMS client Quest.wz Check/QuestInfo/Say; server validates requirements and applies Act rewards. */
 var qstatus=-1, qactive=false, qfresh=false, qchosen=null, qchoices=[];
 var qdata=[[2079, 1, "飞侠之路", "想要成为飞侠才来到这个隐密的地方吗？"], [2140, 0, "新手飞侠的第一次修炼", "成为飞侠并不意味着你已经具备强大的实力，目前的你只不过是脱离了入门阶段的小贼而已，想要凭借自身的力量进行战斗还很困难。 特别是对于你的情况来说。。。 怎么样?接受我#p1052001#大爷所提供的特别修炼吧?\\r\\n#L0# #b让我们开始修炼吧。#l  \\n\\n#L1# 相信你能凭借自身的力量通过的。 #I"], [2140, 1, "新手飞侠的第一次修炼", "捕捉到#o0130100# 20只了。 什么，这只是小事一桩?你可不要因此骄傲自满。 你的飞侠生涯只不过是刚开始而已。"], [2141, 0, "新手飞侠的第二次修炼", "哼。 新手你的实力比以前进步了嘛。 但也只不过是一点点的进步而已，离真正的飞侠还早着呢。 无论如何不继续跟着我#p1052001#大爷修炼是不行的? 怎么样? 接受修炼任务吗?"], [2141, 1, "新手飞侠的第二次修炼", "捕捉到#o0130100# 50只了。 还不错。。。 新手能做到这一步很不容易。 嗯? 怎么那种表情? 你以为自己做了多伟大的事情吗？ 别开玩笑了~ 还早着呢。"], [2142, 0, "新手飞侠的第三次修炼", "嗯。。。 新手你的实力又比以前进步了。 也许可以称为优秀?只要你更加努力一名出色的飞侠就要诞生了。。。 只不过。。。 你现在还不行。 想要更快成长必须再完成一项任务。"], [2142, 1, "新手飞侠的第三次修炼", "捕捉到#o0130100# 80只了，这次的任务你做的还不错。 "], [2143, 0, "新手飞侠最后阶段的修炼", "新手朋友。 你的修炼进度很不错。 虽然还有不足之处但现在总算有点飞侠的样子了，我真为你高兴。 那么我们现在就来测验一下你的实力吧? "], [2143, 1, "新手飞侠最后阶段的修炼", "成功捕捉到#o1120100# 10只了。 哈哈哈。 很不错。 曾经一无所知的新手也能做到这种程度了。 这也是拜我达克鲁大爷所赐吧? 呵呵。 真让人高兴。"], [3027, 1, "废弃都市的贤者", ""], [3028, 0, "达克鲁的拜托", "关于你我已经从射手村的#b#p1012100##k听说过了。我们不需要见面也可以通过心灵对话呀。一路上来辛苦了。不过听说你…正在找#b#t4031056##k...？当然我这里也有一张地图碎片，这件事我差不多都要遗忘了…"], [3028, 1, "达克鲁的拜托", ""], [3029, 0, "收集完的地图碎片", "你果然成功了。有了这个我就可以恢复了。来，按照约定给你找#b#t4031056##k需要的线索。不过你应该先确认你背包的其他窗口里有没有空间。"], [3526, 0, "追随遗忘的记忆   ", ""], [3945, 1, "巴一岚的推荐书！！！", "是谁啊？有东西要给我？让我看看"], [4714, 0, "达克鲁的敏捷碎块(1日)", "冒险家，你来啦？我已经恭候你多时了。我们5大职业转职教官都已经知道你的来意了，我们也准备好对你考验的题目了。我这边授予你的任务是：打倒在外面的怪物，并且收集来30个敏捷碎块。怎么样？有没有信心完成？"], [4714, 1, "达克鲁的敏捷碎块(1日)", "怎么样啊？冒险家，任务完成了么？"], [4724, 0, "达克鲁的敏捷碎块(7日)", "冒险家，你来啦？我已经恭候你多时了。我们5大职业转职教官都已经知道你的来意了，我们也准备好对你考验的题目了。我这边授予你的任务是：打倒在外面的怪物，并且收集来30个敏捷碎块。怎么样？有没有信心完成？"], [4724, 1, "达克鲁的敏捷碎块(7日)", "怎么样啊？冒险家，任务完成了么？"], [6140, 1, "达克鲁", "既然到这里了，就证明你决心踏入飞侠行列? 这样看来有点面熟... 当年啥都不懂的年轻冒险家为了做飞侠而找过我的，不敢相信现在成长为这么出色的飞侠，难道你是#p2081400#推荐的那个人？"], [6141, 0, "影子中的存在", "你也已经达到一定的境界，需要手下的，不是吗？想你这样的能人如果一个手下都没有，单独行动会有些不便..."], [6141, 1, "影子中的存在", "#k果然是出色的战斗力，你已经证明你的能力，手下一定会跟着你的。"], [9303, 1, "向'达克鲁'拜年", "我是废弃都市本地专门为飞侠们提供各种帮助的#b#p1052001##k。很多人都来找我帮忙，我可是个大忙人。你来找我有什么事吗？\\r\\n#b#L0# #b我是专程来给您拜年的。"], [9306, 0, "向凯琳问候", "特地远道而来问候新年，真的很感谢你啊。给你这个！拿这个去找诺特勒斯号的 #b#p1072008##k吧.很久没听到她的最新消息了。你去的话她肯定会非常欢迎的。"]];
+var questOptionPages = {
+    "2140:0": [["成为飞侠并不意味着你已经具备强大的实力，目前的你只不过是脱离了入门阶段的小贼而已，想要凭借自身的力量进行战斗还很困难。 特别是对于你的情况来说。。。 怎么样?接受我#p1052001#大爷所提供的特别修炼吧?\r\n#L0# #b让我们开始修炼吧。#l  \n\n#L1# 相信你能凭借自身的力量通过的。 #l", 0, {"1": "你准备好了么? 嗯。。。 看来并非如此啊。 如果你不愿意接受修炼任务那也是没办法的事情。"}], ["看来你不是个连自身实力都认不清的新手啊…好了，我要给你修炼任务了。"]],
+    "9303:1": [["我是废弃都市本地专门为飞侠们提供各种帮助的#b#p1052001##k。很多人都来找我帮忙，我可是个大忙人。你来找我有什么事吗？\r\n#b#L0# #b我是专程来给您拜年的。#l", 0, {}], ["原来是这样……新年快到了，所以你专程来给我拜年？真让人高兴……！现在居然还有像你这样懂得尊敬长者的年轻人，真让人吃惊。对了，这是#b#p1012100##k的贺年卡。"]]
+};
+var optionPages, optionPage;
+function showQuestOptionPage() {
+    var row = optionPages[optionPage];
+    if (row.length == 1) {
+        qstatus = 1;
+        cm.sendYesNo(row[0]);
+    } else {
+        qstatus = 3;
+        cm.sendSimple(row[0]);
+    }
+}
 function qQuestAction(mode,type,selection) {
     if (!qactive) {
         if (!qfresh || mode!=1) return false;
@@ -175,9 +198,29 @@ function qQuestAction(mode,type,selection) {
     if(mode!=1) { qactive=false; qfresh=false; cm.dispose(); return true; }
     if(qstatus==0) {
         if(selection==qchoices.length && typeof qOrigAction=="function") {qactive=false;return false;}
-        if(selection<0 || selection>=qchoices.length) { cm.dispose(); return true; }
+        if(selection!=Math.floor(selection) || selection<0 || selection>=qchoices.length) { cm.dispose(); return true; }
         qchosen=qchoices[selection]; qstatus=1;
-        cm.sendYesNo(qchosen[3] || qchosen[2]); return true;
+        optionPages = questOptionPages[qchosen[0] + ":" + qchosen[1]];
+        if (optionPages) {
+            optionPage = 0;
+            showQuestOptionPage();
+        } else {
+            cm.sendYesNo(qchosen[3] || qchosen[2]);
+        }
+        return true;
+    }
+    if (qstatus == 3) {
+        var row = optionPages[optionPage];
+        if (selection != row[1]) {
+            var reply = row[2][selection];
+            if (reply) cm.sendOk(reply);
+            qactive = false;
+            cm.dispose();
+            return true;
+        }
+        optionPage++;
+        showQuestOptionPage();
+        return true;
     }
     if(qstatus==1) {
         qstatus=2;

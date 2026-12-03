@@ -58,10 +58,16 @@ function setup(existing) {
 }
 
 function playerEntry(eim,player) {
-	var map = eim.getMapInstance(280030000); // Last Mission: Zakum's Altar
-	player.changeMap(map,map.getPortal(0));
-	if (exitMap == null)
-		debug(eim,"出口地图未正确连接。");
+    var map=eim.getMapInstance(280030000);
+    var portal=map==null ? null : map.getPortal(0);
+    try {
+        if(portal!=null)player.changeMap(map,portal);
+    } finally {
+        if((map==null || player.getMap()!=map) && player.getEventInstance()==eim){
+            eim.unregisterPlayer(player);
+            if(eim.getPlayerCount()==0)eim.dispose();
+        }
+    }
 }
 
 function playerRevive(eim,player) {

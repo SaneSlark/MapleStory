@@ -1,5 +1,5 @@
 // CMS072 client-backed ordinary quest entry. Native checks/actions own all rewards.
-var npcId=9120011, maps=[801000000], entries=[[8018, 1, "哭泣的美代子", ["呜呜…呜呜…。"], "跟哭泣的美代子说话。", ["能不能听一听我的事情啊？"], {}, []]], greeting="嗯! 怎么办呢？";
+var npcId=9120011, maps=[801000000], entries=[[8018, 1, "哭泣的美代子", ["呜呜…呜呜…。"], "跟哭泣的美代子说话。", ["能不能听一听我的事情啊？"], {}, []], [8008, 0, "美代子的请求", ["我父亲去城市赚钱，偶尔回来一次。每次回来，都会买漂亮的礼物给我…。但是父亲给的，很漂亮的雨珠子被猫咪抢走了。怎么办啊~~！ 是我的宝物啊…。拜托了！ 帮我找回我的宝物吧！"], "", ["谢谢！ 那就拜托了~！"], {}, []], [8012, 1, "美代子，猫和雨珠子", ["来得好！"], "呜呜，呜呜…怎么办呢…。我的雨珠子怎么样了啊~？", ["谢谢~~！！ 没被猫咪阻挠吧？ 什么？ 跟猫咪说话啦？ 胡说八道，就算我看起来年轻…你以为我会相信那种话吗？"], {}, []]], greeting="嗯! 怎么办呢？";
 var choices=[], picked=null, page=0, stage="menu", closed=false, started=false, origin=-1, rewardIndex=-1;
 function finish(){closed=true;cm.dispose();}
 function validPlace(){

@@ -291,6 +291,21 @@ function action(mode, type, selection) {
 /* CMS client Quest.wz Check/QuestInfo/Say; server validates requirements and applies Act rewards. */
 var qstatus=-1, qactive=false, qfresh=false, qchosen=null, qchoices=[];
 var qdata=[[2213, 0, "吉姆的阴谋论", "……嘘，小声点。可能会有人躲在旁边偷听……你是听说消息之后来帮我揭开阴谋论的吗？你看上去虽然像是冒险家，但是怎么看上去那么弱啊……这次的事情可不容易，你真的没问题吗？嗯？你问我是什么事情？"], [2213, 1, "吉姆的阴谋论", "打猎到足够多的#o3110100#和#o5130103#了吗？呵呵～你能搜集到鳄鱼皮，我就放心了。好吧，我就相信你一次。你过一会儿再来找我，我会和你详细说明这件事情。"], [2214, 0, "沼泽地带的棚屋", "首先应该从搜集情报入手，是吧？是谁在策划这个阴谋，还有#o6220000#到底是什么样的怪物……有关的情报，分散于废弃都市各地的情报员们已经在进行调查了。"], [2215, 0, "找回皱巴巴的纸片", "嗯……你找到和#o6220000#有关的阴谋的线索吧？什么？你把情报员名单弄丢了？要是被谁捡到了怎么办啊？！你难道不知道秘密是情报员的生命吗？！"], [2220, 0, "情报收集完成", "如果你从情报员们那里获得了所有的情报，就先进行一下阶段报告吧。要想找到这一巨大阴谋的线索，需要尽可能多地搜集情报……#p9000008#搜集到的情报是什么呢？\\n\\r#L0##b他说多尔长得和鳄鱼都一样。#l\\n\\n#L1#好像是说多尔和黑鳄鱼有点像……？\\n#l\\n#L2#那个人不是外国人吧？#l#k"], [2221, 0, "阴谋论的始末", "对了，拉克里斯是怎么说的？……果然罪犯就是她吧？这个笨女人！同样的错误到底要犯几次啊！绿水灵王还不够，这次又是#o6220000#？又在募集冒险家？绿水灵王都还没清除掉，又要募集？到底什么时候才能不这么疯啊！\\n\\r#L0##b镇、镇静……#k#l"], [2221, 1, "阴谋论的始末", "#o6220000#都已经消灭了吗？呼……谢谢你。这件事情你真是辛苦了。又要搜集情报，又得打猎鳄鱼……呼。真是很对不住。虽然不知道能不能称为报答，我可以帮你提高一些人气度。"]];
+var questOptionPages = {
+    "2220:0": [["如果你从情报员们那里获得了所有的情报，就先进行一下阶段报告吧。要想找到这一巨大阴谋的线索，需要尽可能多地搜集情报……#p9000008#搜集到的情报是什么呢？\n\\r#L0##b他说多尔长得和鳄鱼都一样。#l\n\n#L1#好像是说多尔和黑鳄鱼有点像……？\n#l\n#L2#那个人不是外国人吧？#l#k", 0, {"1": "情报为什么这么不确切？不确切的情报没有意义。", "2": "权达开是不是外国人又有什么关系！这就是你获得的情报吗？！"}], ["#p1052102#说什么呢？\n\\r#L0##b她说为废弃都市的环境考虑的话，必须对下水口进行清扫。#l\n\n#L1#她说克利思说下水口有难闻的味道。\n#l\n#L2#她说下水口发出奇怪的味道，好像有什么腐烂了似的。#l#k", 2, {"0": "嗯……保护环境当然是好事情……我会好好考虑的……不对啊！现在重要的是阴谋论，不是环境论！", "1": "克利思那个家伙……所以我才让他好好洗洗澡。他想和休咪交往还差得远呢。"}], ["告诉我#p1052103#说了什么。\n\\r#L0##b她说拉克里斯太娇气。#l\n\n#L1#她说拉克里斯的状态很奇怪，需要留意观察。\n#l\n#L2#她说伊卡路斯脸色很难看，原因应该是运动不足。#l#k", 1, {"0": "这里是废弃都市，又不是天空之城，穿那种衣服站在那里当然让人很惊讶……但是，这就是情报吗？", "2": "一天到晚坐在那里，不是运动不足难道还会有别的？但是这种明显的事实不是情报！"}], ["你从#p1052006#那里获得情报了吗？\n\\r#L0##b他传递来了有关吃了之后个头就会变大的成长的魔法药的情报#l\n\n#L1#他说地铁里偶尔会出现名叫谢尔德的怪物来吓唬冒险家。\n#l\n#L2#他说不想在地铁干了。#l#k", 0, {"1": "谢尔德……？这好象是和多尔无关的情报。你到底获得了什么情报啊？", "2": "也是。那个家伙，做公务员也该做厌了吧……可怜的家伙……我也是男人，我也很同情他……不对嘛！这也叫情报吗？"}], ["……这些是所有的情报吗？难道那个女人……好的。我需要确认一下。虽然应该不会有这种事，但是谁也说不定，去问问#p9020000#有关#o6220000#的情况吧。"]],
+    "2221:0": [["对了，拉克里斯是怎么说的？……果然罪犯就是她吧？这个笨女人！同样的错误到底要犯几次啊！绿水灵王还不够，这次又是#o6220000#？又在募集冒险家？绿水灵王都还没清除掉，又要募集？到底什么时候才能不这么疯啊！\n\\r#L0##b镇、镇静……#k#l", 0, {}], ["呼。好吧……还能怎么样呢。幸苦你了。因为一个疯女人而让你这么辛苦。哈……不管怎样，已经出现的怪物不能放在那儿不管。现在阴谋论已经弄清楚了，你去帮我清除#r#o6220000##k吧……"]]
+};
+var optionPages, optionPage;
+function showQuestOptionPage() {
+    var row = optionPages[optionPage];
+    if (row.length == 1) {
+        qstatus = 1;
+        cm.sendYesNo(row[0]);
+    } else {
+        qstatus = 3;
+        cm.sendSimple(row[0]);
+    }
+}
 function qQuestAction(mode,type,selection) {
     if (!qactive) {
         if (!qfresh || mode!=1) return false;
@@ -311,9 +326,29 @@ function qQuestAction(mode,type,selection) {
     if(mode!=1) { qactive=false; qfresh=false; cm.dispose(); return true; }
     if(qstatus==0) {
         if(selection==qchoices.length && typeof qOrigAction=="function") {qactive=false;return false;}
-        if(selection<0 || selection>=qchoices.length) { cm.dispose(); return true; }
+        if(selection!=Math.floor(selection) || selection<0 || selection>=qchoices.length) { cm.dispose(); return true; }
         qchosen=qchoices[selection]; qstatus=1;
-        cm.sendYesNo(qchosen[3] || qchosen[2]); return true;
+        optionPages = questOptionPages[qchosen[0] + ":" + qchosen[1]];
+        if (optionPages) {
+            optionPage = 0;
+            showQuestOptionPage();
+        } else {
+            cm.sendYesNo(qchosen[3] || qchosen[2]);
+        }
+        return true;
+    }
+    if (qstatus == 3) {
+        var row = optionPages[optionPage];
+        if (selection != row[1]) {
+            var reply = row[2][selection];
+            if (reply) cm.sendOk(reply);
+            qactive = false;
+            cm.dispose();
+            return true;
+        }
+        optionPage++;
+        showQuestOptionPage();
+        return true;
     }
     if(qstatus==1) {
         qstatus=2;

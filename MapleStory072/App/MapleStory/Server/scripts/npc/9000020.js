@@ -14,7 +14,7 @@ function start(){
 }
 function action(mode,type,selection){
     if(done)return;
-    if(mode!=1){done=true;cm.dispose();return;}
+    if(mode!=1 || cm.getMapId()!=source || cm.getPlayer().getEventInstance()!=null){done=true;cm.dispose();return;}
     if(state==0){
         var list=isRecovery?recovery:destinations;
         if(selection==1000&&!isRecovery&&touring(source)){
@@ -22,20 +22,35 @@ function action(mode,type,selection){
             if(target<0||touring(target)||cm.getMap(target)==null)target=100000000;
             state=1;cm.sendYesNo("世界旅游怎么样？很有趣吧。是否免费返回出发地点？");return;
         }
-        if(selection<0||selection>=list.length||list[selection].id==source){done=true;cm.dispose();return;}
+        if(selection<0||selection>=list.length||selection!=Math.floor(selection)||list[selection].id==source){done=true;cm.dispose();return;}
         target=list[selection].id;state=1;
         cm.sendYesNo("确定前往#b"+list[selection].name+"#k吗？"+(isRecovery?"本次返回免费。":"需要支付#b"+cost+"金币#k。"));return;
     }
-    if(cm.getMapId()!=source){done=true;cm.dispose();return;}
-    if(cm.getMap(target)==null){done=true;cm.sendOk("目的地暂时无法进入，请稍后再试。");cm.dispose();return;}
-    done=true;
-    if(!isReturn&&!isRecovery){
-        if(cm.getMeso()<cost){cm.sendOk("你的金币不足，请准备好"+cost+"金币后再来。");cm.dispose();return;}
-        if(cm.getMapId()!=source){cm.dispose();return;}
-        if(!touring(source))cm.saveLocation("WORLDTOUR");
-        cm.gainMeso(-cost);
+    var destination=cm.getMap(target);
+    // A stale return map can load without a usable arrival point.
+    if(isReturn && target!=100000000 && (destination==null || destination.getPortal(0)==null)){
+        target=100000000;
+        destination=cm.getMap(target);
     }
+    if(destination==null || destination.getPortal(0)==null){
+        done=true;cm.sendOk("目的地暂时无法进入，请稍后再试。");cm.dispose();return;
+    }
+    var paidTrip=!isReturn && !isRecovery;
+    if(paidTrip && cm.getMeso()<cost){
+        done=true;cm.sendOk("你的金币不足，请准备好"+cost+"金币后再来。");cm.dispose();return;
+    }
+
+    done=true;
     cm.warp(target,0);
-    if(isReturn||isRecovery)cm.clearSavedLocation("WORLDTOUR");
+    if(cm.getMapId()==target){
+        if(paidTrip){
+            if(!touring(source)){
+                cm.getPlayer().saveLocation(Packages.server.maps.SavedLocationType.WORLDTOUR,source);
+            }
+            cm.gainMeso(-cost);
+        }else{
+            cm.clearSavedLocation("WORLDTOUR");
+        }
+    }
     cm.dispose();
 }

@@ -19,7 +19,6 @@
     along with this program.  If not, see <http://www.gnu.org/licenses/>.
  */
 
-importPackage(net.sf.odinms.server.maps);
 
 /*
 Stage 3: Exit Door - Guild Quest
@@ -28,12 +27,19 @@ Stage 3: Exit Door - Guild Quest
 */
 
 function enter(pi) {
-        if (pi.getPlayer().getMap().getReactorByName("watergate").getState() == 1) {
-                pi.warp(990000600);
-                return true;
-        }
-        else {
-                pi.playerMessage("前面的路还没有开通。");
-                return false;
-        }
+    if (pi.getMapId()!=990000500) return false;
+    var player=pi.getPlayer(), event=player.getEventInstance();
+    if (event==null || String(event.getName()).indexOf("GuildQuest")!=0) return false;
+    if (String(event.getProperty("phase"))=="ending" || player.getMap()!=event.getMapInstance(12)) return false;
+
+    var gate=player.getMap().getReactorByName("watergate");
+    if (gate==null || gate.getState()!=1) {
+        pi.playerMessage("前面的路还没有开通。");
+        return false;
+    }
+    var room=event.getMapInstance(15);
+    var landing=room==null || room.getId()!=990000600?null:room.getPortal(0);
+    if (landing==null) return false;
+    player.changeMap(room,landing);
+    return true;
 }

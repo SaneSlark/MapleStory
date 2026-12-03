@@ -60,14 +60,22 @@ function qOrigAction(mode, type, selection) {
 						cm.sendNext("你已经达到二转的条件了.");
 					}
 				} else if ((cm.getLevel()>=70 && Math.floor(cm.getJob()/100)==1 && cm.getJob()%10==0)) {
-					legacyComplete(100101);
-					if ((cm.getQuestStatus(100101) == MapleQuestStatus.Status.COMPLETED)) {
-						cm.sendOk("好的，现在把这个交给#b泰勒斯#k。");
-					} else {
-						cm.sendOk("嘿, " + cm.getChar().getName() + "! 我需要个#b黑珠#k.");
-						legacyStart(100101);
-					}
-					cm.dispose();
+					if (cm.haveItem(4031057,1)) {
+                        cm.sendOk("你已经取得#b#t4031057##k，请回长老公馆继续三转。");
+                    } else if (cm.haveItem(4031059,1)) {
+                        if (!cm.canHold(4031057,1)) {
+                            cm.sendOk("请先为力气项链留出其他栏空间。");
+                        } else {
+                            cm.gainItem(4031059,-1);
+                            cm.gainItem(4031057,1);
+                            legacyState(100101,2);
+                            cm.sendOk("把#b#t4031057##k交给长老公馆的转职长老。");
+                        }
+                    } else {
+                        legacyStart(100101);
+                        cm.sendOk("请到#m105070001#寻找#p1061009#，击败分身并带回#b#t4031059##k。");
+                    }
+                    cm.dispose();
 				} else {
 					cm.sendOk("你的选择是明智的.");
 					cm.dispose();
@@ -132,6 +140,22 @@ function action(mode, type, selection) {
 /* CMS client Quest.wz Check/QuestInfo/Say; server validates requirements and applies Act rewards. */
 var qstatus=-1, qactive=false, qfresh=false, qchosen=null, qchoices=[];
 var qdata=[[2077, 1, "战士之路", "来找我是想要成为战士吧...那你就来对了。"], [2128, 0, "新手战士的第一次修炼", "是小小的战士兄弟啊，要想成为一名真正的战士你的实力还不够啊。 目前还不能独自完成任务。。。 对你来说，#p1022000#的修炼是十分必要的…怎么样? 要接受修炼任务吗?\\r\\n#L0# #b接受修炼。#l  \\n\\n#L1# 能够凭自身的力量完成。 #I"], [2128, 1, "新手战士的第一次修炼", "捕捉到#o0130100# 20只了。 很好。 但不能因此而满足啊? 你只是向成为真正的战士迈出了第一步而已。"], [2129, 0, "新手战士的第二次修炼", "是小小的战士兄弟啊。 看起来比以前要强大了一些，但还稍显不足。 你还需要更多的基础修炼。 如何。 也许#p1022000#可以对你的修炼有帮助。接受修炼任务吗?"], [2129, 1, "新手战士的第二次修炼", "捕捉到 #o0130100# 50只了。 很好。看到你的成长我 #p1022000#也很高兴。 但不能就此而满足，因为你的力量还是很微弱。"], [2130, 0, "新手战士的第三次修炼", "原来是小小的战士兄弟啊。 看到你能成长我真是高兴，从你的眼中我看到了一位伟大战士将要诞生。 但是。。。 目前你还是有一定的缺陷。 为了自身的更快进步想要接受修炼任务吗?"], [2130, 1, "新手战士的第三次修炼", "捕捉到 #o0130100# 80只了。 能够通过如此困难的修炼任务，我只能对你表示敬意。 "], [2131, 0, "新手战士的最后修炼", "是小小的战士兄弟啊，你的修炼任务完成得很不错，虽然还有不足，但已经具备了相当的实力。 真是让人高兴。 看你充满自信的样子，这次又是想挑战修炼任务吧。"], [2131, 1, "新手战士的最后修炼", "是小小的战士兄弟啊。成功捕捉到 #o1110101# 15只了，我早就知道你可以的。。。 真是太好了。 从现在开始我不会再称呼你“小”战士了。 对于你这样成长迅速的战士此称呼并不合适。"], [2151, 0, "传闻的真相-武术教练", "找我有什么事儿吗？\\r\\n#b#L0#知道鬼树吗？#l"], [2151, 1, "传闻的真相-武术教练", ""], [3021, 1, "勇士部落的贤者", ""], [3022, 0, "武术教练的拜托", "哦哼...你找我有什么事啊？啊！那不是尔米娜的#b#t4031053##k吗？你怎么得到这戒指的…?啊…原来是阿尔卡斯特拜托你找#t4031056#啊。是#b《上古魔书》#k啊...那是很久以前的事了，我都忘记了这个东西。不好意思我也不知道那本书在哪儿，但我这里有样东西，也许可以找到一点线索…"], [3022, 1, "武术教练的拜托", ""], [3023, 0, "魔法密林的贤者", "你果然成功了，有了这个我就可以恢复力量。那么我按照约定给你找#b#t4031056##k所需要的线索。不过你应该先确认背包的其他窗口里有没有空间。"], [3523, 0, "追随遗忘的记忆", ""], [3942, 1, "巴一岚的推荐书", "是谁啊？有东西要给我？让我看看"], [4711, 0, "武术教练的勇气碎块(1日)", "冒险家，你来啦？我已经恭候你多时了。我们5大职业转职教官都已经知道你的来意了，我们也准备好对你考验的题目了。我这边授予你的任务是：打倒在外面的怪物，并且收集来30个勇气碎块。怎么样？有没有信心完成？"], [4711, 1, "武术教练的勇气碎块(1日)", "怎么样啊？冒险家，任务完成了么？"], [4721, 0, "武术教练的勇气碎块(7日)", "冒险家，你来啦？我已经恭候你多时了。我们5大职业转职教官都已经知道你的来意了，我们也准备好对你考验的题目了。我这边授予你的任务是：打倒在外面的怪物，并且收集来30个勇气碎块。怎么样？有没有信心完成？"], [4721, 1, "武术教练的勇气碎块(7日)", "怎么样啊？冒险家，任务完成了么？"], [9300, 1, "向'武术教练'拜年", "我是勇士部落本地专门为战士们提供各种帮助的#b#p1022000##k。很多人都来找我帮忙，我可是个大忙人。你来找我有什么事吗？\\r\\n#L0# #b专程来给您拜年的#k"], [9301, 0, "向'汉斯'拜年", "现在居然还有像你这样懂得尊敬长者的年轻人，真让人吃惊。好吧……你去拜访魔法森林的#b#p1032001##k吧，并把这个转交给他。已经好久都没有他的消息了。我想他见到你一定会很高兴的。"]];
+var questOptionPages = {
+    "2128:0": [["是小小的战士兄弟啊，要想成为一名真正的战士你的实力还不够啊。 目前还不能独自完成任务。。。 对你来说，#p1022000#的修炼是十分必要的…怎么样? 要接受修炼任务吗?\r\n#L0# #b接受修炼。#l  \n\n#L1# 能够凭自身的力量完成。 #l", 0, {"1": "如果能单独完成修炼任务那当然好。 但不能忽视危险的存在，最好认真评估一下自身的实力。"}], ["清楚地认识到自身的实力，然后找到提升自身能力的途径，这也是战士必备的素质之一。 好吧。 接受修炼任务吧。"]],
+    "2151:0": [["找我有什么事儿吗？\r\n#b#L0#知道鬼树吗？#l", 0, {}], ["鬼树... 是说#b#o3220000##k吧。\r\n#b#L0##o3220000#是什么?#l", 0, {}], ["当#m102000000#是个森林时，就开始存在非常古老的树。不过经历了很长的岁月后树开始愤怒了。看着破坏森林的人们发怒，看着干枯的森林发怒。\r\n#b#L0#之后怎么样了？#l", 0, {}], ["结果树的愤怒使得它变成了怪兽，现在更是变成了肆意吸收大地养分的怪兽。不要了解太多。我能理解你的好奇心，但他是所有木妖之王。不要想得太简单。"]],
+    "9300:1": [["我是勇士部落本地专门为战士们提供各种帮助的#b#p1022000##k。很多人都来找我帮忙，我可是个大忙人。你来找我有什么事吗？\r\n#L0# #b专程来给您拜年的#k#l", 0, {}], ["原来是这样……新年快到了，所以你专程来给我拜年？真让人高兴……！"]]
+};
+var optionPages, optionPage;
+function showQuestOptionPage() {
+    var row = optionPages[optionPage];
+    if (row.length == 1) {
+        qstatus = 1;
+        cm.sendYesNo(row[0]);
+    } else {
+        qstatus = 3;
+        cm.sendSimple(row[0]);
+    }
+}
 function qQuestAction(mode,type,selection) {
     if (!qactive) {
         if (!qfresh || mode!=1) return false;
@@ -152,9 +176,29 @@ function qQuestAction(mode,type,selection) {
     if(mode!=1) { qactive=false; qfresh=false; cm.dispose(); return true; }
     if(qstatus==0) {
         if(selection==qchoices.length && typeof qOrigAction=="function") {qactive=false;return false;}
-        if(selection<0 || selection>=qchoices.length) { cm.dispose(); return true; }
+        if(selection!=Math.floor(selection) || selection<0 || selection>=qchoices.length) { cm.dispose(); return true; }
         qchosen=qchoices[selection]; qstatus=1;
-        cm.sendYesNo(qchosen[3] || qchosen[2]); return true;
+        optionPages = questOptionPages[qchosen[0] + ":" + qchosen[1]];
+        if (optionPages) {
+            optionPage = 0;
+            showQuestOptionPage();
+        } else {
+            cm.sendYesNo(qchosen[3] || qchosen[2]);
+        }
+        return true;
+    }
+    if (qstatus == 3) {
+        var row = optionPages[optionPage];
+        if (selection != row[1]) {
+            var reply = row[2][selection];
+            if (reply) cm.sendOk(reply);
+            qactive = false;
+            cm.dispose();
+            return true;
+        }
+        optionPage++;
+        showQuestOptionPage();
+        return true;
     }
     if(qstatus==1) {
         qstatus=2;

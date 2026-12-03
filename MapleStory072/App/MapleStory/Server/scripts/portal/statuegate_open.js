@@ -19,7 +19,6 @@
     along with this program.  If not, see <http://www.gnu.org/licenses/>.
  */
 
-importPackage(net.sf.odinms.server.maps);
 
 /*
 Stage 1: Gatekeeper door - Guild Quest
@@ -28,13 +27,19 @@ Stage 1: Gatekeeper door - Guild Quest
 */
 
 function enter(pi) {
-        //if (pi.getPlayer().getMap().getReactorByName("statuegate") == null) {
-        if (pi.getPlayer().getMap().getReactorByName("statuegate").getState() == 1) {
-                pi.warp(990000301);
-                return true;
-        }
-        else {
-                pi.playerMessage("大门是关着的。");
-                return false;
-        }
+    if (pi.getMapId()!=990000300) return false;
+    var player=pi.getPlayer(), event=player.getEventInstance();
+    if (event==null || String(event.getName()).indexOf("GuildQuest")!=0) return false;
+    if (String(event.getProperty("phase"))=="ending" || player.getMap()!=event.getMapInstance(3)) return false;
+
+    var gate=player.getMap().getReactorByName("statuegate");
+    if (gate==null || gate.getState()!=1) {
+        pi.playerMessage("大门是关着的。");
+        return false;
+    }
+    var room=event.getMapInstance(4);
+    var landing=room==null || room.getId()!=990000301?null:room.getPortal(0);
+    if (landing==null) return false;
+    player.changeMap(room,landing);
+    return true;
 }

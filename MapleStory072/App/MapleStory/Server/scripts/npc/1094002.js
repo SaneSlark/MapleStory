@@ -20,7 +20,7 @@ function action(mode, type, selection) {
 		else
 			status--;
 		if (status == 0) {
-			if ((cm.getQuestStatus(2186) == net.sf.odinms.client.MapleQuestStatus.Status.STARTED)) {
+			if (cm.getMapId() == 120000000 && cm.getQuestStatus(2186) == 1) {
 				var rand = Math.floor(Math.random() * 2);
 				if (rand == 0 && !cm.haveItem(4031853)) {
 					item = 4031853;
@@ -29,7 +29,12 @@ function action(mode, type, selection) {
 				} else {
 					item = 4031855;
 				}
-				cm.gainItem(item, 1);
+				if (!cm.canHold(item, 1)) {
+                    cm.sendOk("请先在其他栏留出一个空位。");
+                    cm.dispose();
+                    return;
+                }
+                cm.gainItem(item, 1);
 				if (item == 4031853) {
 					cm.sendNext("我找到了亚伯的眼镜.");
 				} else {

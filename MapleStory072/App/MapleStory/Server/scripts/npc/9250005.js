@@ -5,7 +5,31 @@ function finish(){closed=true;cm.dispose();}
 function validPlace(){
     return cm.getNpc()==npcId && maps.indexOf(cm.getMapId())>=0 && (origin<0 || origin==cm.getMapId());
 }
-function ready(){
+var supplyRecovery=[[4213, 2, 4031384, "什么？把加入许可证弄丢了？这么重要的东西。。。再给你一个别再弄丢了，去吧！"]];
+
+    function supplyIsMissing(recovery){
+        if(!validPlace() || cm.getQuestStatus(recovery[0])!=1 || cm.haveItem(recovery[2]))return false;
+        var storage=cm.getPlayer().getStorage();
+        if(storage!=null){
+            var stored=storage.getItems().iterator();
+            while(stored.hasNext())if(stored.next().getItemId()==recovery[2])return false;
+        }
+        return true;
+    }
+
+    function recoverSupply(){
+        if(!supplyIsMissing(picked)){finish();return;}
+        var item=picked[2];
+        if(!cm.canHold(item,1)){
+            cm.sendOk("请先在其他栏留出一个空位。");
+            finish();return;
+        }
+        Packages.server.quest.MapleQuest.getInstance(picked[0]).RestoreLostItem(cm.getPlayer(),item);
+        cm.sendOk(cm.haveItem(item) ? "#t"+item+"#已补领。" : "补领失败，请稍后重试。");
+        finish();
+    }
+
+    function ready(){
     var q=Packages.server.quest.MapleQuest.getInstance(picked[0]);
     return picked[1]==0 ? q.canStart(cm.getPlayer(),cm.getNpc()) : q.canComplete(cm.getPlayer(),cm.getNpc());
 }
@@ -22,7 +46,14 @@ function start(){
             choices.push(d);
         }
     }
-    if(choices.length==0){cm.sendOk(greeting+"\r\n\r\n当前没有可以交接的普通任务。");finish();return;}
+    for(var j=0;j<supplyRecovery.length;j++){
+            var recovery=supplyRecovery[j];
+            if(supplyIsMissing(recovery)){
+                menu+="\r\n#L"+choices.length+"#补领#t"+recovery[2]+"##l";
+                choices.push(recovery);
+            }
+        }
+        if(choices.length==0){cm.sendOk(greeting+"\r\n\r\n当前没有可以交接的普通任务。");finish();return;}
     cm.sendSimple(greeting+"\r\n"+menu);
 }
 function showBefore(){
@@ -59,9 +90,14 @@ function action(mode,type,selection){
     if(stage=="menu"){
         if(selection<0 || selection>=choices.length || selection!=Math.floor(selection)){finish();return;}
         picked=choices[selection];
+            if(picked[1]==2){
+                if(!supplyIsMissing(picked)){finish();return;}
+                stage="recover";cm.sendYesNo(picked[3]);return;
+            }
         if(!ready()){cm.sendOk(picked[4] || "任务条件尚未完成，请查看任务栏中的要求。");finish();return;}
         stage="before";page=0;showBefore();return;
     }
+    if(stage=="recover"){recoverSupply();return;}
     if(stage=="before"){
         var answer=picked[6][String(page)];
         if(answer){

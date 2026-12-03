@@ -25,9 +25,8 @@
  */
 
 function enter(pi) {
-        if (pi.getPlayer().getEventInstance() != null) {
-                pi.getPlayer().getEventInstance().unregisterPlayer(pi.getPlayer());
-        }
-        pi.warp(101030104);
-        return true;
+    if (pi.getMapId() != 990000000) return false;
+    // Let GuildQuest.changedMap handle departure and event cleanup.
+    pi.warp(101030104, 1);
+    return true;
 }

@@ -30,23 +30,120 @@ function setup(level,partyid){pqLock.lock();try{var e=make(level,partyid);if(e==
  e.startEventTimer(2700000);return e;}finally{pqLock.unlock();}}
 function monsterValue(e,id){if((id==9300137||id==9300138)&&e.getProperty("bossDefeated")!="true")e.setProperty("stage7","1");if(id==9300139||id==9300140){e.setProperty("bossDefeated","true");e.setProperty("phase","complete");if(e.getProperty("victoryNPC")!="1"){e.setProperty("victoryNPC","1");e.getMapInstance(base+401).spawnNpc(startNpc,new java.awt.Point(-416,-116));e.getMapInstance(base+500).spawnNpc(e.getProperty("stage7")=="1"?wiseNpc-1:wiseNpc,new java.awt.Point(232,150));if(e.getProperty("stage7")=="1"){e.getMapInstance(base+600).spawnNpc(2112008,new java.awt.Point(111,128));e.getMapInstance(base+600).spawnNpc(2112009,new java.awt.Point(211,128));}else e.getMapInstance(base+600).spawnNpc(wiseNpc,new java.awt.Point(320,128));}}return 0;}
 function clearPQ(e){if(e.getProperty("bossDefeated")=="true")warpAll(e,base+600);}
-function search(e,cm){pqLock.lock();try{if(!own(e,cm.getPlayer())||cm.getMapId()!=base)return;if(Math.random()<0.1){e.setProperty("stage1","1");e.getMapInstance(base).getReactorByName("d00").forceHitReactor(1);cm.sendOk("发现了通往实验室的入口。");}else if(Math.random()<0.05&&e.getProperty("letterFound")!="1"){if(!cm.canHold(letter,1)){cm.sendOk("请在其他栏留出空间。");return;}e.setProperty("letterFound","1");cm.gainItem(letter,1);cm.sendOk("你找到了一封信。");}else cm.sendOk("继续调查这里的书籍和实验装置。");}finally{pqLock.unlock();}}
+function openLabDoor(map, name) {
+    var door = map.getReactorByName(name);
+    if (door == null) return false;
+    if (door.getState() != 1) door.forceHitReactor(1);
+    return door.getState() == 1;
+}
+function search(e,cm){pqLock.lock();try{if(!own(e,cm.getPlayer())||cm.getMapId()!=base)return;if(Math.random()<0.1){if(!openLabDoor(e.getMapInstance(base),"d00")){
+        cm.sendOk("实验室门尚未开启，请再调查一次。");
+        return;
+    }
+    e.setProperty("stage1","1");cm.sendOk("发现了通往实验室的入口。");}else if(Math.random()<0.05&&e.getProperty("letterFound")!="1"){if(!cm.canHold(letter,1)){cm.sendOk("请在其他栏留出空间。");return;}var player=cm.getPlayer(), count=player.getItemQuantity(letter,false);
+    cm.gainItem(letter,1);
+    if(player.getItemQuantity(letter,false)!=count+1){
+        cm.sendOk("信件领取失败，请再调查一次。");
+        return;
+    }
+    e.setProperty("letterFound","1");
+    cm.sendOk("你找到了一封信。");}else cm.sendOk("继续调查这里的书籍和实验装置。");}finally{pqLock.unlock();}}
 function lanesReady(e){for(var n=0;n<4;n++)if(e.getProperty("laneDone"+n)!="1")return false;return true;}
 function beginBoss(e,p){if(!own(e,p)||!e.isLeader(p)||p.getMapId()!=base+400||!lanesReady(e))return false;if(e.getProperty("bossSpawned")!="1"){e.setProperty("bossSpawned","1");e.getMapInstance(base+401).setSpawns(true);var protectedObject=e.getMapInstance(base+401).getMonsterById(protectedMob);if(protectedObject!=null&&protectedObject.getEventInstance()==null)e.registerMonster(protectedObject);spawn(e,base+401,e.getProperty("stage")=="2"?9300140:9300139,new java.awt.Point(240,150));}warpAll(e,base+401);return true;}
-function talk(e,cm){pqLock.lock();try{var p=cm.getPlayer();if(!own(e,p))return;var offset=p.getMapId()-base;if(offset==200){if(cm.haveItem(letter)&&e.getProperty("stage")=="0"){cm.gainItem(letter,-1);e.setProperty("stage","1");cm.sendOk("谢谢你找回信件。请继续寻找两份研究资料。");return;}var files=[4001134,4001135];for(var n=0;n<2;n++)if(e.getProperty("file"+n)!="1"&&cm.haveItem(files[n])){cm.gainItem(files[n],-1);e.setProperty("file"+n,"1");}if(e.getProperty("file0")=="1"&&e.getProperty("file1")=="1"){e.setProperty("stage4","2");p.getMap().getReactorByName(prefix+"3_out3").forceHitReactor(1);cm.sendOk("两份资料已收齐，可以继续前进。");}else cm.sendOk("请打开左右房间，收集两份不同的研究资料。");}
- else if(offset==203){if(e.getProperty("stage")=="1")e.setProperty("stage","2");if(e.getProperty("stage5")=="1"&&p.getMap().getAllMonstersThreadsafe().size()==0){e.setProperty("stage5","2");p.getMap().getReactorByName(prefix+"6_out").forceHitReactor(1);cm.sendOk("怪物已被击败，通往跳台实验室的门打开了。");}else cm.sendOk("请调查实验室并击败所有出现的怪物。");}
+function talk(e,cm){pqLock.lock();try{var p=cm.getPlayer();if(!own(e,p))return;var offset=p.getMapId()-base;if(offset==200){if(cm.haveItem(letter)&&e.getProperty("stage")=="0"){var letterCount=p.getItemQuantity(letter,false);
+    cm.gainItem(letter,-1);
+    if(p.getItemQuantity(letter,false)!=letterCount-1){
+        cm.sendOk("信件尚未交付，请再试一次。");
+        return;
+    }
+    e.setProperty("stage","1");cm.sendOk("谢谢你找回信件。请继续寻找两份研究资料。");return;}var files=[4001134,4001135];for(var n=0;n<2;n++)if(e.getProperty("file"+n)!="1"&&cm.haveItem(files[n])){var fileCount=p.getItemQuantity(files[n],false);
+    cm.gainItem(files[n],-1);
+    if(p.getItemQuantity(files[n],false)==fileCount-1){
+        e.setProperty("file"+n,"1");
+    }}if(e.getProperty("file0")=="1"&&e.getProperty("file1")=="1"){if(!openLabDoor(p.getMap(),prefix+"3_out3")){
+        cm.sendOk("资料已收齐，门尚未开启，请重新对话。");
+        return;
+    }
+    e.setProperty("stage4","2");cm.sendOk("两份资料已收齐，可以继续前进。");}else cm.sendOk("请打开左右房间，收集两份不同的研究资料。");}
+ else if(offset==203){if(e.getProperty("stage")=="1")e.setProperty("stage","2");if(e.getProperty("stage5")=="1"&&p.getMap().getAllMonstersThreadsafe().size()==0){if(!openLabDoor(p.getMap(),prefix+"6_out")){
+        cm.sendOk("怪物已被击败，门尚未开启，请重新对话。");
+        return;
+    }
+    e.setProperty("stage5","2");cm.sendOk("怪物已被击败，通往跳台实验室的门打开了。");}else cm.sendOk("请调查实验室并击败所有出现的怪物。");}
  else if(offset==300)cm.sendOk("四名队员分别进入四条路线，逐层寻找正确跳台，抵达顶层出口后集合。");
  else if(offset==400){if(!beginBoss(e,p))cm.sendOk("请四名队员分别完成一条跳台路线，并由队长带领大家进入最终实验室。");}
  else if(offset==401&&e.getProperty("bossDefeated")=="true")warpAll(e,base+500);
  else if(offset==500&&e.getProperty("bossDefeated")=="true")warpAll(e,base+600);
  else cm.sendOk("请调查装置、清理怪物，并与同伴合作完成实验室的关卡。");}finally{pqLock.unlock();}}
-function settle(e,cm,choice){pqLock.lock();try{var p=cm.getPlayer();if(!own(e,p)||p.getMapId()!=base+600||e.getProperty("bossDefeated")!="true"||e.getProperty("stage7")=="1")return;if(choice==1){if(!cm.haveItem(4001159,25)||!cm.haveItem(4001160,25)){cm.sendOk("兑换荷鲁斯之眼需要两种珠子各25个。");return;}if(!cm.canHold(1122010,1)){cm.sendOk("请在装备栏留出空间。");return;}cm.gainItem(4001159,-25);cm.gainItem(4001160,-25);cm.gainItem(1122010,1);return;}if(choice!=0)return;var key="claimed"+p.getId();if(e.getProperty(key)!="1"){if(!cm.canHold(crystal,1)){cm.sendOk("请在其他栏留出空间。");return;}e.setProperty(key,"1");cm.gainItem(crystal,1);clearMaterials(p);recordFinish(e,p);}var m=em.getChannelServer().getMapFactory().getMap(exitMap);p.changeMap(m,m.getPortal(0));}finally{pqLock.unlock();}}
+function settle(e, cm, choice) {
+    pqLock.lock();
+    try {
+        var p = cm.getPlayer();
+        if (!own(e, p) || p.getMapId() != base + 600 || e.getProperty("bossDefeated") != "true" || e.getProperty("stage7") == "1") return;
+        if (choice == 1) {
+            if (!cm.haveItem(4001159, 25) || !cm.haveItem(4001160, 25)) {
+                cm.sendOk("兑换荷鲁斯之眼需要两种珠子各25个。");
+                return;
+            }
+            if (!cm.canHold(1122010, 1)) {
+                cm.sendOk("请在装备栏留出空间。");
+                return;
+            }
+            var equipmentCount = p.getItemQuantity(1122010, false);
+            cm.gainItem(1122010, 1);
+            if (p.getItemQuantity(1122010, false) != equipmentCount + 1) {
+                cm.sendOk("兑换未成功，珠子已保留。请稍后重试。");
+                return;
+            }
+            cm.gainItem(4001159, -25);
+            cm.gainItem(4001160, -25);
+            return;
+        }
+        if (choice != 0) return;
+        var key = "claimed" + p.getId();
+        if (e.getProperty(key) != "1") {
+            if (!cm.canHold(crystal, 1)) {
+                cm.sendOk("请在其他栏留出空间。");
+                return;
+            }
+            var crystalCount = p.getItemQuantity(crystal, false);
+            cm.gainItem(crystal, 1);
+            if (p.getItemQuantity(crystal, false) != crystalCount + 1) {
+                cm.sendOk("珠子领取未成功，请稍后重试。");
+                return;
+            }
+            e.setProperty(key, "1");
+            clearMaterials(p);
+            recordFinish(e, p);
+        }
+        var m = em.getChannelServer().getMapFactory().getMap(exitMap);
+        p.changeMap(m, m.getPortal(0));
+    } finally {
+        pqLock.unlock();
+    }
+}
+function syncBeakerDoor(e, p) {
+    pqLock.lock();
+    try {
+        if (!own(e, p) || p.getMapId() != base + 100) return 0;
+        var map = p.getMap(), full = 0;
+        for (var n = 1; n <= 3; n++) {
+            var beaker = map.getReactorByName("beaker" + n);
+            if (beaker != null && beaker.getState() == 7) full++;
+        }
+        var door = map.getReactorByName(prefix + "2_door");
+        if (door != null && door.getState() != full) door.forceHitReactor(full);
+        return full;
+    } finally {
+        pqLock.unlock();
+    }
+}
 function portal(e,p,code,portal){pqLock.lock();try{if(!own(e,p))return false;var offset=p.getMapId()-base,target=-1;
  if(code=="laneExit"){var lane=offset-301;if(lane<0||lane>3||e.getProperty("laneOwner"+lane)!=""+p.getId())return false;e.setProperty("laneDone"+lane,"1");target=base+400;}
  else if(code==prefix+"1_pt00"){if(offset!=0||e.getProperty("stage1")!="1")return false;target=base+1;}
  else if(code==prefix+"1_out"){if(offset!=1||p.getMap().getAllMonstersThreadsafe().size()!=0)return false;target=base+100;}
- else if(code==prefix+"2_out"){if(offset!=100)return false;for(var n=1;n<=3;n++)if(p.getMap().getReactorByName("beaker"+n).getState()<7)return false;target=base+200;}
- else if(code==prefix+"3_in0"||code==prefix+"3_in1"){if(offset!=200)return false;var n=code==prefix+"3_in0"?1:2;if(p.getMap().getReactorByName(prefix+"3_out"+n).getState()<1)return false;target=base+200+n;}
+ else if(code==prefix+"2_out"){if(offset!=100||syncBeakerDoor(e,p)!=3)return false;target=base+200;}
+ else if(code==prefix+"3_in0"||code==prefix+"3_in1"){if(offset!=200)return false;var n=code==prefix+"3_in0"?1:2;var gate=p.getMap().getReactorByName(prefix+"3_out"+n);if(gate==null||gate.getState()<1)return false;target=base+200+n;}
  else if(code==prefix+"_201_0"||code==prefix+"_202"){if(offset!=201&&offset!=202)return false;target=base+200;}
  else if(code==prefix+"3_out"){if(offset!=200||e.getProperty("stage4")!="2")return false;target=base+203;}
  else if(code==prefix+"6_act"){if(offset!=203)return false;if(e.getProperty("stage5")=="0"){e.setProperty("stage5","1");for(var id=9300142;id<=9300146;id++)for(var n=0;n<10;n++)spawn(e,base+203,id,portal.getPosition());}return true;}

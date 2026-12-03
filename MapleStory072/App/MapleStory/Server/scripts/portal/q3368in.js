@@ -18,23 +18,11 @@
     along with this program.  If not, see <http://www.gnu.org/licenses/>.
 */
 function enter(pi) {
-        if(recoveryQuestStarted(pi, 3368)) {
-                recoveryPortalSound(pi); pi.warp(926130103, 0);
-                return true;
-        } else {
-                pi.playerMessage(5, "\u4f60\u76ee\u524d\u6ca1\u6709\u8fdb\u5165\u8fd9\u4e2a\u623f\u95f4\u7684\u6743\u9650\u3002");
-                return false;
-        }
-        
-}
-
-// Adapted for the bundled OdinMS runtime; retain the original quest/item gates.
-function recoveryQuestStarted(pi, id) {
-    return pi.getQuestStatus(id).equals(Packages.net.sf.odinms.client.MapleQuestStatus.Status.STARTED);
-}
-function recoveryQuestCompleted(pi, id) {
-    return pi.getQuestStatus(id).equals(Packages.net.sf.odinms.client.MapleQuestStatus.Status.COMPLETED);
-}
-function recoveryPortalSound(pi) {
-    pi.getPlayer().getClient().getSession().write(Packages.net.sf.odinms.tools.MaplePacketCreator.playSound("Game/Portal"));
+    if (!pi.isQuestActive(3368)) {
+        pi.playerMessage(5, "\u4f60\u76ee\u524d\u6ca1\u6709\u8fdb\u5165\u8fd9\u4e2a\u623f\u95f4\u7684\u6743\u9650\u3002");
+        return false;
+    }
+    pi.warp(926130103, 0);
+    pi.playPortalSE();
+    return true;
 }
