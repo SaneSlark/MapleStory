@@ -1,25 +1,23 @@
-/*
-	NPC Name: 		Agent Kitty
-	Map(s): 		Special Training Camp for Agent (970030000)
-	Description: 		Agent event Starter
-*/
-
-function start() {
-    //if (cm.getMapId() == 970030000) {
-	//cm.start_DojoAgent(false, false);
-	//cm.dispose();
-    //} else if (cm.getMapId() == 910000000) {
-	//cm.sendYesNo("Do you want to go to Special Training Camp for Agent?")
-	//type = 1;
-    //} else {
-	cm.sendYesNo("你现在想离开这里吗？");
-	//type = 2;
-    //}
+// CMS072 compatibility exit. No event entry or rewards.
+var origin=-1, closed=false;
+function valid(){
+    if(cm.getNpc()!=9000037 || cm.getMapId()!=origin)return false;
+    var map=cm.getMap();
+    return map.containsNPC(9000037) && map.getReturnMapId()==970030000;
 }
-
-function action(mode, type, selection) {
-    if (mode == 1) {
-	cm.warp(970030000, 0);
-    }
-    cm.dispose();
+function destination(){return origin==970030000 ? 910000000 : 970030000;}
+function start(){
+    if(closed || origin!=-1)return;
+    origin=cm.getMapId();
+    if(!valid()){closed=true;cm.dispose();return;}
+    cm.sendYesNo("要离开这里，前往#b#m"+destination()+"##k吗？");
+}
+function action(mode,type,selection){
+    if(closed)return;
+    closed=true;
+    try{
+        if(mode!=1 || origin==-1 || !valid())return;
+        var id=destination(),target=cm.getMap(id);
+        if(target!=null && target.getPortal(0)!=null)cm.warp(id,0);
+    }finally{cm.dispose();}
 }

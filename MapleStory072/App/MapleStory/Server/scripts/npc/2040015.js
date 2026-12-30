@@ -18,6 +18,25 @@ function showPage(){
     if(page<pages.length-1)cm.sendNext(pages[page]);
     else cm.sendYesNo(pages[page]);
 }
+// Quest 3220 indexes choices after filtering the native Act items by job.
+var rewards=[];
+function photoRewards(){
+    if(cm.getNpc()!=2040015 || cm.getMapId()!=220020300)return [];
+    var q=Packages.server.quest.MapleQuest.getInstance(3220);
+    if(!q.canComplete(cm.getPlayer(),cm.getNpc()) || !cm.haveItem(4031078))return [];
+    var group=Math.floor(cm.getPlayer().getJob()/100);
+    if(group<0 || group>5 && (group<10 || group>15))return [];
+    var result=[],actions=q.getCompleteActs().iterator();
+    while(actions.hasNext()){
+        var items=actions.next().getItems();
+        if(items==null)continue;
+        for(var i=0;i<items.size();i++){
+            var item=items.get(i);
+            if(item.prop==-1 && (item.job & (1<<group))!=0)result.push(item.itemid);
+        }
+    }
+    return result;
+}
 function action(mode,type,selection){
     if(closed)return;
     if(mode!=1){finish();return;}
@@ -30,8 +49,26 @@ function action(mode,type,selection){
         }
         stage=1;page=0;showPage();return;
     }
+    if(stage=="reward"){
+        var current=photoRewards();
+        if(selection!=Math.floor(selection) || selection<0 || selection>=rewards.length ||
+           current[selection]!=rewards[selection]){finish();return;}
+        closed=true;
+        var player=cm.getPlayer(),client=cm.getClient();
+        cm.dispose();client.removeClickedNPC();
+        Packages.server.quest.MapleQuest.getInstance(3220).complete(player,2040015,java.lang.Integer.valueOf(selection),false);
+        return;
+    }
     if(stage==1){
         if(page<picked[3].length-1){page++;showPage();return;}
+        if(picked[0]==3220 && picked[1]==1){
+            rewards=photoRewards();
+            if(!rewards.length){cm.sendOk("请确认任务物品和职业条件。");finish();return;}
+            var menu="请选择一件任务奖励：";
+            for(var i=0;i<rewards.length;i++)
+                menu+="\r\n#L"+i+"##i"+rewards[i]+"# #t"+rewards[i]+"##l";
+            stage="reward";cm.sendSimple(menu);return;
+        }
         closed=true;
         var q=Packages.server.quest.MapleQuest.getInstance(picked[0]);
         if(picked[1]==0 && q.canStart(cm.getPlayer(),cm.getNpc())){cm.startClientNpcQuest(picked[0]);return;}

@@ -32,6 +32,15 @@ function showBefore(){
     else cm.sendNext(text);
 }
 function commit(){
+    // Check.img verifies wool at 8549, but Act.img consumes it only at 8550.
+    if(picked[0]==8550 && picked[1]==1){
+        if(!cm.haveItem(4000189,200) || !cm.haveItem(4000194,200)){
+            cm.sendOk("请带齐200个#t4000189#和200个#t4000194#。");finish();return;
+        }
+        if(!cm.canHold(4031808,1)){
+            cm.sendOk("请在其他栏留出一个空位。");finish();return;
+        }
+    }
     if(!ready()){cm.sendOk(picked[4] || "任务条件尚未完成，请查看任务栏中的要求。");finish();return;}
     if(picked[7].length>0 && rewardIndex<0){
         stage="reward";

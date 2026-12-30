@@ -1,21 +1,15 @@
-/* ============================================================
-   自动生成任务脚本 - 重新生成会被覆盖, 定制请修改生成器
-   任务: 2217 休咪的情报
-   开始NPC: 1052102  结束NPC: 
-   ============================================================ */
-var status = -1;
-var startClosed = false;
-
-function start(mode, type, selection) {
-    if (startClosed) return;
-    if (mode == -1) { startClosed = true; qm.dispose(); return; }
-    if (mode == 1) status++; else status--;
-    if (status < 0) { startClosed = true; qm.dispose(); return; }
-    if (status == 0) qm.sendNext("根据#t4031894#上的情报，#p1052102#好像也是吉姆所说的情报员之一。去见见#b#p1052102##k吧。");
-    else {
-        startClosed = true;
-        qm.startQuestInScript(qm.getQuest());
-        qm.dispose();
+// CMS072 information quest. Quest 2220 requires all four reports.
+var shown=false,closed=false;
+function start(mode,type,selection){
+    if(closed)return;
+    if(mode!=1 || qm.getQuest()!=2217 || qm.getNpc()!=1052102 || qm.getMapId()!=103000000 ||
+       qm.getQuestStatus(2217)!=0 || qm.getQuestStatus(2214)!=2 || !qm.haveItem(4031894)){
+        closed=true;qm.dispose();return;
     }
+    if(!shown){shown=true;qm.sendNext("据#p1052102#说，#m103000000#的下水口好像从不久之前开始发出奇怪的气味。");return;}
+    closed=true;
+    try{
+        qm.startQuestInScript(2217);
+        if(qm.getQuestStatus(2217)==1)qm.completeQuest(2217);
+    }finally{qm.dispose();}
 }
-

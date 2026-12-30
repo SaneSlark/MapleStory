@@ -1,21 +1,15 @@
-/* ============================================================
-   自动生成任务脚本 - 重新生成会被覆盖, 定制请修改生成器
-   任务: 2218 内拉的情报
-   开始NPC: 1052103  结束NPC: 
-   ============================================================ */
-var status = -1;
-var startClosed = false;
-
-function start(mode, type, selection) {
-    if (startClosed) return;
-    if (mode == -1) { startClosed = true; qm.dispose(); return; }
-    if (mode == 1) status++; else status--;
-    if (status < 0) { startClosed = true; qm.dispose(); return; }
-    if (status == 0) qm.sendNext("根据#t4031894#上的情报，#p1052103#好像也是吉姆所说的情报员之一。去见见#b#p1052103##k吧。");
-    else {
-        startClosed = true;
-        qm.startQuestInScript(qm.getQuest());
-        qm.dispose();
+// CMS072 information quest. Quest 2220 requires all four reports.
+var shown=false,closed=false;
+function start(mode,type,selection){
+    if(closed)return;
+    if(mode!=1 || qm.getQuest()!=2218 || qm.getNpc()!=1052103 || qm.getMapId()!=103000000 ||
+       qm.getQuestStatus(2218)!=0 || qm.getQuestStatus(2214)!=2 || !qm.haveItem(4031894)){
+        closed=true;qm.dispose();return;
     }
+    if(!shown){shown=true;qm.sendNext("据#p1052103#说，#m103000000#村的魔法师#b#p9020000##k最近看上去非常不安……不知是不是和阴谋有什么关系？");return;}
+    closed=true;
+    try{
+        qm.startQuestInScript(2218);
+        if(qm.getQuestStatus(2218)==1)qm.completeQuest(2218);
+    }finally{qm.dispose();}
 }
-

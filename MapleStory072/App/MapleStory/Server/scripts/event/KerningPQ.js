@@ -133,8 +133,8 @@ function playerDisconnected(eim, player) {
 function scheduledTimeout(eim) { end(eim); }
 function playerDead(eim, player) {}
 function playerRevive(eim, player) { playerExit(eim, player); return false; }
-function leftParty(eim, player) { if (eim.getProperty("phase") != "bonus") end(eim); else playerExit(eim, player); }
-function disbandParty(eim) { end(eim); }
+function leftParty(eim, player) { if (eim.getProperty("phase") != "bonus") end(eim); }
+function disbandParty(eim) { if (eim.getProperty("phase") != "bonus") end(eim); }
 function monsterValue(eim, mobid) { return 0; }
 function monsterKilled(eim, player, points) {}
 function allMonstersDead(eim) {}

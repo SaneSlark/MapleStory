@@ -111,7 +111,7 @@ function playerExit(eim,player){var map=eim.getMapFactory().getMap(eim.getProper
 function scheduledTimeout(eim){end(eim);}
 function playerDead(eim,player){if(eim.getProperty("phase")!="bonus")end(eim);}
 function playerRevive(eim,player){playerExit(eim,player);return false;}
-function leftParty(eim,player){end(eim);}
-function disbandParty(eim){end(eim);}
+function leftParty(eim,player){if(eim.getProperty("phase")!="bonus")end(eim);}
+function disbandParty(eim){if(eim.getProperty("phase")!="bonus")end(eim);}
 function allMonstersDead(eim){}
 function cancelSchedule(){var instances=new java.util.ArrayList(em.getInstances());for(var i=0;i<instances.size();i++)end(instances.get(i));}

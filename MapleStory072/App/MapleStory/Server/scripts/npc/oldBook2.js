@@ -5,7 +5,7 @@ function finish(){closed=true;cm.dispose();}
 function validPlace(){
     return cm.getNpc()==npcId && maps.indexOf(cm.getMapId())>=0 && (origin<0 || origin==cm.getMapId());
 }
-var supplyRecovery=[[4201, 2, 4031391, "你弄丢了假设计图？还好被我捡到了，这次可不要弄丢了，拿给秀兹吧！"], [4204, 2, 4031392, "什么？你把化妆品弄丢了？还好我还有一份，这回可别弄丢了，赶紧拿给#p9250000# 吧！"]];
+var supplyRecovery=[[3051, 2, 4031204, "竟然把介绍信弄丢了啊！再给您写一封吧～这次要小心些。"], [3905, 2, 4031577, "您弄丢了#t4031577#了。啊啊～ 这是很贵重的…… 本来不能再给你，但考虑到等待着的精灵，再给您一次吧。快把这个拿到#m260000000#吧。"], [4201, 2, 4031391, "你弄丢了假设计图？还好被我捡到了，这次可不要弄丢了，拿给秀兹吧！"], [4204, 2, 4031392, "什么？你把化妆品弄丢了？还好我还有一份，这回可别弄丢了，赶紧拿给#p9250000# 吧！"]];
 
     function supplyIsMissing(recovery){
         if(!validPlace() || cm.getQuestStatus(recovery[0])!=1 || cm.haveItem(recovery[2]))return false;

@@ -1,32 +1,15 @@
-
-/* Shane
-	who is not the shane who is not the house
-	not that this shane is a house
-	1032004
-*/
-
-var status = 0;
-var zones = 0;
-var selectedMap = -1;
-
-function start() {
-    status = -1;
-    action(1, 0, 0);
+var origin=-1;
+function start(){
+    origin=cm.getMapId();
+    if(origin<101000100 || origin>101000104){origin=-1;cm.dispose();return;}
+    cm.sendYesNo("要离开忍苦树林，返回#m101000000#吗？");
 }
-
-function action(mode, type, selection) {
-    if (status >= 0 && mode == 0) {
-	cm.dispose();
-	return;
+function action(mode,type,selection){
+    var leave=mode==1 && origin==cm.getMapId();
+    origin=-1;
+    if(leave){
+        cm.warp(101000000,0);
+        if(cm.getMapId()==101000000)cm.getPlayer().clearSavedLocation(Packages.server.maps.SavedLocationType.ELLINIA_JUMP);
     }
-    if (mode == 1)
-	status++;
-    else
-	status--;
-    if (status == 0) {
-	cm.sendYesNo("你想要回去魔法#m101000000#了？？");
-    } else if (status == 1) {
-	cm.warp(101000000,0);
-	cm.dispose();
-    }
-}	
+    cm.dispose();
+}

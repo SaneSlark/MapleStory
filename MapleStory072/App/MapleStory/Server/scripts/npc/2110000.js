@@ -1,4 +1,4 @@
 function start() {
-	cm.sendOk ("岁月如梭,人生就是梦");
-	cm.dispose();
+    if (cm.getMapId() == 261000000) cm.sendStorage();
+    cm.dispose();
 }

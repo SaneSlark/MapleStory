@@ -203,13 +203,13 @@ function qOrigAction(mode, type, selection) {
 		cm.dispose();
 	} else {
 		if (mode == 0 && (status == 1 || status == 3)) {
-			cm.sendNext("嗯...或许你现在不想交换,什么时侯改变注意再来找我吧.");
+			cm.sendOk("嗯...或许你现在不想交换,什么时侯改变注意再来找我吧.");
 			cm.dispose();
 			return;
 		} else if (mode == 0 && status == 3) {
 			cm.dispose();
 		} else if (mode == 0 && status == 4) {
-			cm.sendNext("嗯...如果你有材料我还是很乐意与你交换。");
+			cm.sendOk("嗯...如果你有材料我还是很乐意与你交换。");
 			cm.dispose();
 			return;
 		}

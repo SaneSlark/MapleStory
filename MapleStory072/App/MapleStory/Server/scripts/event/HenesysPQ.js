@@ -111,8 +111,8 @@ function monsterValue(eim, mobid) {
 function scheduledTimeout(eim) { end(eim); }
 function playerDead(eim, player) { if (eim.getProperty("phase") != "clear") end(eim); }
 function playerRevive(eim, player) { playerExit(eim, player); return false; }
-function leftParty(eim, player) { if (eim.getProperty("phase") != "clear") end(eim); else playerExit(eim, player); }
-function disbandParty(eim) { end(eim); }
+function leftParty(eim, player) { if (eim.getProperty("phase") != "clear") end(eim); }
+function disbandParty(eim) { if (eim.getProperty("phase") != "clear") end(eim); }
 function allMonstersDead(eim) {}
 function monsterKilled(eim, player, points) {}
 function cancelSchedule() {

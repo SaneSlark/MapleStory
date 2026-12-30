@@ -11,9 +11,9 @@ function action(mode,type,selection){
     voteLegacyAction(mode,type,selection);
 }
 var status = -1;
-var nitems = Array("200万金币", "10000点券", "#v2340000#祝福卷轴 (等级70以上)", "#v2049100#混沌卷轴60% (等级70以上)", "#v5220000#快乐百宝券 × 25", "#v5050000#洗能力点卷轴 × 5", "#v5050000#洗能力点卷轴 × 26", "#v5062000#神奇魔方 × 4", "#v5062000#神奇魔方 × 21", "#v2022179#玛瑙苹果 × 4", "#v2022179#玛瑙苹果 × 21", "#v5062001#高级神奇魔方 × 2", "#v2530000#幸运日卷轴（等级70以上）", "#v2531000#保护卷轴（等级70以上）");
+var nitems = Array("200万金币", "10000点券", "#v2340000#祝福卷轴 (等级70以上)", "#v2049100#混沌卷轴60% × 5 (等级70以上)", "#v5220000#快乐百宝券 × 25", "#v5050000#洗能力点卷轴 × 5", "#v5050000#洗能力点卷轴 × 26", "#v5062000#神奇魔方 × 4", "#v5062000#神奇魔方 × 21", "#v2022179#玛瑙苹果 × 4", "#v2022179#玛瑙苹果 × 21", "#v5062001#高级神奇魔方 × 2", "#v2530000#幸运日卷轴（等级70以上）", "#v2531000#保护卷轴（等级70以上）");
 var np = Array(1, 1, 5, 2, 1, 1, 5, 1, 5, 1, 5, 9, 5, 10);
-var ditems = Array("#v5211067#1.2倍经验卡（1天）", "#v5211068#1.5倍经验卡（1天）", "#v5360000#双倍掉宝率卡（1天）", "#v4030004#俄罗斯方块");
+var ditems = Array("#v5211067#1.2倍经验卡（1天）", "#v5211068#1.5倍经验卡（1天）", "#v5360000#双倍掉宝率卡（1天）", "#v4030004##t4030004#（1天）");
 var dp = Array(4, 8, 3, 4, 4, 3);
 var mitems = Array("#v4080100#记忆大考验", "#v4080000#绿水灵/蘑菇五目石", "#v4080001#绿水灵/三眼章五子棋", "#v4080002#绿水灵/猪猪五子棋", "#v4080003#三眼章鱼/蘑菇五子棋", "#v4080004#猪猪/三眼章鱼五子棋", "#v4080005#猪猪/蘑菇五子棋", "#v4080006#吹泡泡双鱼/玩具粉熊五子棋套", "#v4080007#吹泡泡双鱼/绿蜘蛛五子棋套", "#v4080008#玩具粉熊/绿蜘蛛五子棋套", "#v4080009#玩具熊猫/吹泡泡双鱼五子棋套", "#v4080010#玩具熊猫/玩具粉熊五子棋套", "#v4080011#玩具熊猫/绿蜘蛛五子棋套");
 var mp = Array(1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1);
@@ -83,7 +83,7 @@ if((status==1 && selection>=7 && selection<=13) || (status==2 && [0,1].indexOf(s
         }
         for (var i = 0; i < it.length; i++) {
             if((selection==0 && i>=7) || (selection==1 && i<2)) continue;
-            selStr += "#b#L" + i + "#Trade " + ip[i] + "积分兑换" + it[i] + "#l#k\r\n";
+            selStr += "#b#L" + i + "#用 " + ip[i] + "积分兑换" + it[i] + "#l#k\r\n";
         }
         cm.sendSimple(selStr);
     } else if (status == 2) { //normal item
@@ -114,8 +114,10 @@ if((status==1 && selection>=7 && selection<=13) || (status==2 && [0,1].indexOf(s
                     } else if (!cm.canHold(2340000)) {
                         cm.sendOk("你的物品数量过多，请先整理背包。");
                     } else {
+                        var before = cm.getPlayer().getItemQuantity(2340000, false);
                         cm.gainItem(2340000, 1);
-                        passed = true;
+                        passed = cm.getPlayer().getItemQuantity(2340000, false) == before + 1;
+                        if (!passed) cm.sendOk("商品未完整发放，未扣投票积分。");
                     }
                     break;
                 case 3:
@@ -124,32 +126,40 @@ if((status==1 && selection>=7 && selection<=13) || (status==2 && [0,1].indexOf(s
                     } else if (!cm.canHold(2049100, 5)) {
                         cm.sendOk("你的物品数量过多，请先整理背包。");
                     } else {
+                        var before = cm.getPlayer().getItemQuantity(2049100, false);
                         cm.gainItem(2049100, 5);
-                        passed = true;
+                        passed = cm.getPlayer().getItemQuantity(2049100, false) == before + 5;
+                        if (!passed) cm.sendOk("商品未完整发放，未扣投票积分。");
                     }
                     break;
                 case 4:
                     if (!cm.canHold(5220000, 25)) {
                         cm.sendOk("你的物品数量过多，请先整理背包。");
                     } else {
+                        var before = cm.getPlayer().getItemQuantity(5220000, false);
                         cm.gainItem(5220000, 25);
-                        passed = true;
+                        passed = cm.getPlayer().getItemQuantity(5220000, false) == before + 25;
+                        if (!passed) cm.sendOk("商品未完整发放，未扣投票积分。");
                     }
                     break;
                 case 5:
                     if (!cm.canHold(5050000, 5)) {
                         cm.sendOk("你的物品数量过多，请先整理背包。");
                     } else {
+                        var before = cm.getPlayer().getItemQuantity(5050000, false);
                         cm.gainItem(5050000, 5);
-                        passed = true;
+                        passed = cm.getPlayer().getItemQuantity(5050000, false) == before + 5;
+                        if (!passed) cm.sendOk("商品未完整发放，未扣投票积分。");
                     }
                     break;
                 case 6:
                     if (!cm.canHold(5050000, 26)) {
                         cm.sendOk("你的物品数量过多，请先整理背包。");
                     } else {
+                        var before = cm.getPlayer().getItemQuantity(5050000, false);
                         cm.gainItem(5050000, 26);
-                        passed = true;
+                        passed = cm.getPlayer().getItemQuantity(5050000, false) == before + 26;
+                        if (!passed) cm.sendOk("商品未完整发放，未扣投票积分。");
                     }
                     break;
                 case 7:
@@ -252,16 +262,20 @@ if((status==1 && selection>=7 && selection<=13) || (status==2 && [0,1].indexOf(s
                     if (!cm.canHold(5360000)) {
                         cm.sendOk("你的物品数量过多，请先整理背包。");
                     } else {
+                        var before = cm.getPlayer().getItemQuantity(5360000, false);
                         cm.gainItemPeriod(5360000, 1, 1, itemowner);
-                        passed = true;
+                        passed = cm.getPlayer().getItemQuantity(5360000, false) == before + 1;
+                        if (!passed) cm.sendOk("商品未完整发放，未扣投票积分。");
                     }
                     break;
                 case 3:
                     if (!cm.canHold(4030004)) {
                         cm.sendOk("你的物品数量过多，请先整理背包。");
                     } else {
+                        var before = cm.getPlayer().getItemQuantity(4030004, false);
                         cm.gainItemPeriod(4030004, 1, 1, itemowner);
-                        passed = true;
+                        passed = cm.getPlayer().getItemQuantity(4030004, false) == before + 1;
+                        if (!passed) cm.sendOk("商品未完整发放，未扣投票积分。");
                     }
                     break;
 						

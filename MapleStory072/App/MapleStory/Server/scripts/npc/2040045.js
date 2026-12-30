@@ -1,4 +1,5 @@
 function start() {
-	cm.sendOk ("你看不到我");
+	var map = cm.getMapId();
 	cm.dispose();
+	if (map == 922011000) cm.openNpc(2040045, "party2_play");
 }

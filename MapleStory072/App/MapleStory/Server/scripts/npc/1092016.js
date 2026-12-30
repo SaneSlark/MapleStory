@@ -9,6 +9,6 @@ function start() {
         cm.sendNext("这是一个美丽的，闪亮的岩石。我能感觉到它周围的神秘力量。");
 		cm.updateInfoQuest(2166,"5");
     } else
-        cm.sendNext("我用我的手摸了摸发亮的岩石，我感到一种神秘的力量流进我的身体。");
+        cm.sendOk("我用我的手摸了摸发亮的岩石，我感到一种神秘的力量流进我的身体。");
     cm.dispose();
 }

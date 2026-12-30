@@ -29,7 +29,8 @@ function choice() {
 }
 function end(mode, type, selection) {
     if (closed) return;
-    if (mode != 1) { closed = true; qm.dispose(); return; }
+    if (qm.getNpc()!=2112014 || qm.getMapId()!=926130000 || qm.getQuestStatus(3382)!=1 ||
+        qm.getQuestStatus(3365)!=2 || mode != 1) { closed = true; qm.dispose(); return; }
     var q = Packages.server.quest.MapleQuest.getInstance(3382);
     if (!q.canComplete(qm.getPlayer(), qm.getNpc())) { closed = true; qm.dispose(); return; }
     if (phase == 0) {
@@ -41,10 +42,16 @@ function end(mode, type, selection) {
     }
     closed = true;
     if (choice() != reward || !qm.canHold(reward, 1)) { qm.sendOk("材料发生了变化，或背包空间不足，请整理后再来。"); qm.dispose(); return; }
-    qm.completeQuestInScript(3382);
-    if (qm.getQuestStatus(3382) == 2) {
-        qm.gainItem(4001159, -count); qm.gainItem(4001160, -count);
-        qm.gainItem(reward, 1);
+    // gainItem can return without adding anything. Keep the quest active on failure.
+    var player = qm.getPlayer(), before = player.getItemQuantity(reward, false);
+    qm.gainItem(reward, 1);
+    if (player.getItemQuantity(reward, false) != before + 1) {
+        qm.sendOk("合成未成功，珠子已保留，请稍后重试。");
+        qm.dispose();
+        return;
     }
+    qm.gainItem(4001159, -count);
+    qm.gainItem(4001160, -count);
+    qm.completeQuestInScript(3382);
     qm.dispose();
 }

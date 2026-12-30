@@ -19,11 +19,11 @@ function action(mode, type, selection) {
         } else if (status == 1) {
             if(cm.getLevel() >= 0 ){  //判断人物等级 
                 if (cm.getParty() == null) { // 没有开队伍 
-                    cm.sendOk("#e你好像还没有一个队伍,我是不能送你进去的."); 
+                    cm.sendOk("#e你好像还没有一个队伍,我是不能送你进去的.");
                     cm.dispose(); 
                     } 
             if (!cm.isLeader()) { // 不是队长 
-                cm.sendSimple("如果你想挑战一下蜈蚣, 那么你只能自己开队伍,一个人去单挑,所以不能和人家组队！"); 
+                cm.sendOk("如果你想挑战一下蜈蚣, 那么你只能自己开队伍,一个人去单挑,所以不能和人家组队！");
                 cm.dispose(); 
                     }else { 
             var party = cm.getParty().getMembers(); 
@@ -34,7 +34,7 @@ function action(mode, type, selection) {
                 if (next) { 
             var em = cm.getEventManager("wgquest");  //wgquest为任务的名字 
                 if (em == null) { 
-                    cm.sendOk("请至少组上2人！谢谢！要不然你完蛋"); 
+                    cm.sendOk("请至少组上2人！谢谢！要不然你完蛋");
                 } else {  //开始任务 
                 em.startInstance(cm.getParty(),cm.getChar().getMap()); 
                 party = cm.getChar().getEventInstance().getPlayers(); 
@@ -45,7 +45,7 @@ function action(mode, type, selection) {
                     } 
                 } 
             }else{ 
-                cm.sendOk("#e#r对不起,你的等级太低,去了也是送死."); 
+                cm.sendOk("#e#r对不起,你的等级太低,去了也是送死.");
                 cm.dispose(); 
             }
         }

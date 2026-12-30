@@ -5,6 +5,6 @@
 */
 
 function start(){
-	cm.sendNext("穿过这里，你会发现维多利亚岛中心地牢。请小心...");
+	cm.sendOk("穿过这里，你会发现维多利亚岛中心地牢。请小心...");
 	cm.dispose();
 }

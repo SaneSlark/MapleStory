@@ -11,69 +11,64 @@ var items = [
 /*ETC*/ [[4020009, 2000, -1], [3011000, 4500, 14], [1122121, 300000, 14], [5155000, 10000, -1]/*, [5062400, 10000, -1]*/, [5700000, 10000, -1]/*, [1342069, 20000, 90]*/, [1112909, 70000, -1], [2022032, 100, -1], [5450005, 5000, -1], [5040004, 100000, -1]],
 /*Mastery Books*/ [[2290448, 40000, -1], [2290449, 40000, -1], [2290450, 40000, -1], [2290451, 40000, -1], [2290452, 40000, -1], [2290453, 40000, -1], [2290454, 40000, -1], [2290455, 40000, -1], [2290456, 40000, -1], [2290457, 40000, -1], [2290458, 40000, -1], [2290459, 40000, -1], [2290460, 40000, -1], [2290461, 40000, -1], [2290462, 40000, -1], [2290463, 40000, -1], [2290464, 40000, -1], [2290465, 40000, -1], [2290466, 40000, -1], [2290467, 40000, -1], [2290468, 40000, -1], [2290571, 40000, -1]/*, [2290602, 40000, -1]*/, [2290714, 40000, -1], [2290715, 40000, -1], [2290721, 40000, -1]]
 ];
-var select, select2;
+var origin, group, product, maximum, closed = false;
+
+function finish(message) {
+    closed = true;
+    if (message) cm.sendOk(message);
+    cm.dispose();
+}
+
+function available(id) {
+    var ii = Packages.server.MapleItemInformationProvider.getInstance();
+    return ii.itemExists(id) && ii.itemExistsInClient(id);
+}
 
 function start() {
-    status = -1;
-    action(1, 0, 0);
+    if (closed || status != -1) return;
+    origin = cm.getMapId();
+    status = 0;
+    cm.sendSimple("当前点券：#r" + cm.getPlayer().getCSPoints(1) + "#k。请选择商品分类。#b\r\n#L0#魔方#l\r\n#L1#卷轴#l\r\n#L2#卷轴辅助道具#l\r\n#L3#功能道具#l\r\n#L4#雇佣商人#l\r\n#L5#其他#l\r\n#L6#技能册#l");
 }
 
 function action(mode, type, selection) {
-    if (mode != 1) {
-        cm.dispose();
-        return;
-    }
-    status++;
+    if (closed) return;
+    if (mode != 1 || origin != cm.getMapId() || selection != Math.floor(selection) || selection < 0) return finish();
     if (status == 0) {
-        //cm.sendSimple("Hello there, I am trading Cash for items. It seems that you have #r#e" + cm.getPlayer().getCSPoints(1) + "#n#k #rCash#k. You could sure waste some...\r\n\r\n#b#L0#Give me #rCash#b and I'll give you an item.#l#k");
-        cm.sendSimple("Hi, I like #rCash#k. Maybe you could trade me some of your #r" + cm.getPlayer().getCSPoints(1) + " Cash#k? I have lots of great items for you...#b\r\n\r\n#L0#Cubes#l\r\n#L1#Scrolls#l\r\n#L2#Scrolling Tools#l\r\n#L3#Game-enhancing#l\r\n#L4#Hired Merchant#l\r\n#L5#ETC#l\r\n#L6#Mastery Books#l");
-    } else if (status == 1) {
-        select = selection;
-        var selStr = "Which item would you like?\r\n#b";
-        for (var i = 0; i < items[selection].length; i++) {
-            selStr += "#L" + i + "##v" + items[selection][i][0] + "##t" + items[selection][i][0] + "# #r(" + items[selection][i][1] / 2 + " Cash)" + (items[select][selection][2] > 0 ? " (Lasts for " + items[select][selection][2] + "days)" : "") + "#b#l\r\n";
+        if (selection >= items.length) return finish();
+        group = items[selection];
+        var menu = "";
+        for (var i = 0; i < group.length; i++) {
+            var row = group[i];
+            if (!available(row[0])) continue;
+            menu += "\r\n#L" + i + "##v" + row[0] + "##t" + row[0] + "# (" + row[1] / 2 + " 点券)" +
+                (row[2] > 0 ? " 有效期 " + row[2] + " 天" : "") + "#l";
         }
-        cm.sendSimple(selStr + "#k");
-    } else if (status == 2) {
-        select2 = selection;
-        if (items[select][selection][0] / 1000000 == 1) {
-            if (cm.getPlayer().getCSPoints(1) < items[select2][i][1] / 2) {
-                cm.sendOk("It seems that you don't have enough #rCash#k.");
-            } else if (!cm.canHold(items[select][select2][0], 1)) {
-                cm.sendOk("You don't have the inventory space to hold it. I must be legit and make this a fair trade... so hurry up and free your inventory.");
-            } else {
-                cm.getPlayer().modifyCSPoints(1, -(items[select][select2][i][1] / 2), true);
-                if (items[select][select2][2] > 0) {
-                    cm.gainItemPeriod(items[select][select2][0], 1, items[select][select2][2]);
-                } else {
-                    cm.gainItem(items[select][select2][0], 1);
-                }
-                cm.sendOk("You have gained " + selection + "and lost " + items[select][select2][i][1] / 2 * selection + " Cash");
-            }
-            cm.dispose();
-        } else {
-            cm.sendGetNumber("How many would you like? (1#v" + items[select][selection][0] + "##t" + items[select][selection][0] + "# = " + items[select][selection][1] / 2 + " Cash) (Current Cash: " + cm.getPlayer().getCSPoints(1) + ")", 1, 1, cm.getPlayer().getCSPoints(1) / (items[select][selection][1] / 2));
-        }
-    } else if (status == 3) {
-        if ((items[select][select2][0] == 2340000 || items[select][select2][0] == 5610000 || items[select][select2][0] == 5610001 || items[select][select2][0] == 5062001 || items[select][select2][0] == 5640000) && cm.getPlayer().getLevel() < 70) {
-            cm.sendOk("Sorry but you must be level 70 or above to get this item.");
-        } else if (items[select][select2][0] == 2022179 && cm.getPlayer().getLevel() < 50) {
-            cm.sendOk("Sorry but you must be level 50 or above to get this item.");
-        } else if (cm.getPlayer().getCSPoints(1) < items[select][select2][1] / 2) {
-            cm.sendOk("It seems that you don't have enough #rCash#k.");
-        } else if (!cm.canHold(items[select][select2][0], selection)) {
-            cm.sendOk("You don't have the inventory space to hold it. I must be legit and make this a fair trade... so hurry up and free your inventory.");
-        } else {
-            cm.getPlayer().modifyCSPoints(1, -(items[select][select2][1] / 2 * selection), true);
-            if (items[select][select2][2] > 0) {
-                cm.gainItemPeriod(items[select][select2][0], selection, items[select][select2][2]);
-            } else {
-                cm.gainItem(items[select][select2][0], selection);
-            }
-			cm.playerMessage("You have lost " + (items[select][select2][1] / 2 * selection) + " Cash.");
-        //cm.showMessage(7, "You have lost " + (items[select][select2][1] / 2 * selection) + " Cash.");
-            cm.sendOk("You have gained " + selection + " and lost " + items[select][select2][1] / 2 * selection + " Cash");
-        }
-        cm.dispose();
+        if (!menu) return finish("该分类暂无可购买的商品。");
+        status = 1;
+        return cm.sendSimple("请选择商品。#b" + menu);
     }
+    var p = cm.getPlayer();
+    if (status == 1) {
+        if (selection >= group.length) return finish();
+        product = group[selection];
+        if (!available(product[0])) return finish();
+        maximum = Math.min(product[0] < 2000000 ? 1 : 32767, Math.floor(p.getCSPoints(1) / (product[1] / 2)));
+        if (maximum < 1) return finish("点券不足。");
+        status = 2;
+        return cm.sendGetNumber("#t" + product[0] + "# 每件 " + product[1] / 2 + " 点券，请输入购买数量。", 1, 1, maximum);
+    }
+    if (status != 2 || selection < 1 || selection > maximum) return finish();
+    closed = true;
+    var id = product[0], total = product[1] / 2 * selection;
+    var level = (id == 2340000 || id == 5610000 || id == 5610001 || id == 5062001 || id == 5640000) ? 70 : (id == 2022179 ? 50 : 0);
+    if (p.getLevel() < level) return finish("需要达到 " + level + " 级才能购买。");
+    if (p.getCSPoints(1) < total) return finish("点券不足。");
+    if (!cm.canHold(id, selection)) return finish("背包空间不足。");
+    var before = p.getItemQuantity(id, false);
+    if (product[2] > 0) cm.gainItemPeriod(id, selection, product[2]);
+    else cm.gainItem(id, selection);
+    if (p.getItemQuantity(id, false) != before + selection) return finish("商品未完整发放，未扣点券。");
+    p.modifyCSPoints(1, -total, true);
+    finish("已获得 " + selection + " 件 #t" + id + "#，花费 " + total + " 点券。");
 }

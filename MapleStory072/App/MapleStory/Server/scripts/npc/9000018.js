@@ -14,7 +14,7 @@ function action(mode, type, selection) {
     if(cm.getPlayer().isGM()){
 	cm.openNpc(testpq[selection][0]);
     } else {
-        cm.sendSimple("这可不行.");
+        cm.sendOk("这可不行.");
         cm.dispose();
     }
 }

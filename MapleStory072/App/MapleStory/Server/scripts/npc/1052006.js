@@ -1,5 +1,5 @@
 var ticketClosed=false;
-importPackage(net.sf.odinms.client);
+
 
 var status = 0;
 var zones = 0;
@@ -31,13 +31,13 @@ function qOrigAction(mode, type, selection) {
 			status--;
 		if (status == 0) {
 			cm.sendNext("你好，我是售票员！");
-			if (!((cm.getQuestStatus(2057) == MapleQuestStatus.Status.NOT_STARTED))) {
+			if (cm.getQuestStatus(2057)!=0) {
 			zones = 3;
 			}
-			else if (!((cm.getQuestStatus(2056) == MapleQuestStatus.Status.NOT_STARTED))) {
+			else if (cm.getQuestStatus(2056)!=0) {
 			zones = 2;
 			}
-			else if (!((cm.getQuestStatus(2055) == MapleQuestStatus.Status.NOT_STARTED))) {
+			else if (cm.getQuestStatus(2055)!=0) {
 			zones = 1;
 			}
 			else {
@@ -63,14 +63,18 @@ function qOrigAction(mode, type, selection) {
 			} else {
 			if(!cm.canHold(tickets[selection],1)){cm.sendOk("请先为车票留出背包空间。");cm.dispose();return;}
             selectedItem = selection;
-			cm.gainMeso(-cost[selectedItem]);
-			cm.gainItem(tickets[selectedItem],1);
+			var before=cm.getPlayer().getItemQuantity(tickets[selectedItem],false);
+            cm.gainItem(tickets[selectedItem],1);
+            if(cm.getPlayer().getItemQuantity(tickets[selectedItem],false)==before+1)cm.gainMeso(-cost[selectedItem]);
+            else cm.sendOk("车票发放失败，未扣金币。");
 			cm.dispose();
 			}
 		} 
 	}
 }	
 function action(mode, type, selection) {
+    if(ticketClosed)return;
+    if(cm.getNpc()!=1052006 || cm.getMapId()!=103000100){ticketClosed=true;cm.dispose();return;}
     if (qQuestAction(mode, type, selection)) return;
     qOrigAction(mode, type, selection);
 }
@@ -78,7 +82,7 @@ function action(mode, type, selection) {
 /* AUTO-QUEST-BEGIN */
 /* CMS client Quest.wz Check/QuestInfo/Say; server validates requirements and applies Act rewards. */
 var qstatus=-1, qactive=false, qfresh=false, qchosen=null, qchoices=[];
-var qdata=[[2219, 0, "冬青的情报", ""]];
+var qdata=[[2219,0,"冬青的情报",""],[2219,1,"冬青的情报","#p1052006#唠唠叨叨地说了一堆关于#o9300003#的奇怪的话。他说#o9300003#不是一开始就那么大的，它们是因为#b成长的魔法药#k而变大了的#o210100#……"]];
 function qQuestAction(mode,type,selection) {
     if (!qactive) {
         if (!qfresh || mode!=1) return false;
@@ -96,7 +100,7 @@ function qQuestAction(mode,type,selection) {
         if(typeof qOrigAction=="function") menu+="\r\n#L"+qchoices.length+"#其他服务与对话#l";
         qactive=true; qstatus=0; cm.sendSimple(menu); return true;
     }
-    if(mode!=1) { qactive=false; qfresh=false; cm.dispose(); return true; }
+    if(mode!=1) { ticketClosed=true; qactive=false; qfresh=false; cm.dispose(); return true; }
     if(qstatus==0) {
         if(selection==qchoices.length && typeof qOrigAction=="function") {qactive=false;return false;}
         if(selection<0 || selection>=qchoices.length) { cm.dispose(); return true; }
@@ -104,7 +108,7 @@ function qQuestAction(mode,type,selection) {
         cm.sendYesNo(qchosen[3] || qchosen[2]); return true;
     }
     if(qstatus==1) {
-        qstatus=2;
+        qstatus=2;ticketClosed=true;
         var q=Packages.server.quest.MapleQuest.getInstance(qchosen[0]);
         if(qchosen[1]==0) {
             if(q.canStart(cm.getPlayer(),cm.getNpc())) { cm.startClientNpcQuest(qchosen[0]); return true; }

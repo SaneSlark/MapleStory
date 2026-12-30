@@ -33,7 +33,7 @@ function action(mode, type, selection) {
     } else if (status == 1) {
 	if (selection == 0) { //Start
 	    if (cm.getPlayerStat("GID") == 0 || cm.getPlayerStat("GRANK") >= 3) { //no guild or not guild master/jr. master
-		cm.sendNext("只有族长或副族长才能开启副本。");
+		cm.sendOk("只有族长或副族长才能开启副本。");
 		cm.dispose();
 	    } else {
 		var em = cm.getEventManager("GuildQuest");
@@ -57,7 +57,7 @@ function action(mode, type, selection) {
 	    }
 	} else if (selection == 1) { //entering existing GQ
 	    if (cm.getPlayerStat("GID") == 0) { //no guild or not guild master/jr. master
-		cm.sendNext("你必须先加入一个家族。");
+		cm.sendOk("你必须先加入一个家族。");
 		cm.dispose();
 	    } else {
 		var em = cm.getEventManager("GuildQuest");

@@ -1,18 +1,12 @@
-var status = -1;
-
-function action(mode, type, selection) {
-    if (mode == 1) {
-	status++;
-    } else {
-	if (status == 0) {
-	    cm.dispose();
-	}
-	status--;
-    }
-    if (status == 0) {
-	cm.sendYesNo("你想返回原来的地方吗？");
-    } else if (status == 1) {
-	cm.warp(120000104);
-	cm.dispose();
-    }
+var asked=false;
+function start(){
+    if(cm.getMapId()!=925010000){cm.dispose();return;}
+    asked=true;
+    cm.sendYesNo("要返回#m120000104#吗？");
+}
+function action(mode,type,selection){
+    var leave=asked && mode==1 && cm.getMapId()==925010000;
+    asked=false;
+    if(leave)cm.warp(120000104,0);
+    cm.dispose();
 }

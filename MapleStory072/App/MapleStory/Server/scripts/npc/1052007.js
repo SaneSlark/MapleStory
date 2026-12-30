@@ -1,76 +1,35 @@
-var ticketClosed=false;
-var originMap=-1;
-importPackage(net.sf.odinms.client);
-
-var status = 0;
-var zones = 0;
-var tickets = Array(4031036, 4031037, 4031038);
-var names = Array("工地B1", "工地B2", "工地B3");
-var maps = Array(103000900, 103000903, 103000906);
-var selectedMap = -1;
-
-function start() {
-    originMap=cm.getMapId();
-	status = -1;
-	action(1, 0, 0);
+// CMS072 subway_in. Keep ticket availability in sync with the ticket seller.
+var tickets=[4031036,4031037,4031038];
+var maps=[103000900,103000903,103000906];
+var step=-1, shown=0;
+function zones(){
+    for(var i=2;i>=0;i--){
+        var status=cm.getQuestStatus(2055+i);
+        if(status==1 || status==2)return i+1;
+    }
+    return 0;
 }
-
-function action(mode, type, selection) {
-    if(ticketClosed)return;
-    if(cm.getMapId()!=originMap){ticketClosed=true;cm.dispose();return;}
-    if(mode!=1){ticketClosed=true;cm.dispose();return;}
-	if (mode == -1) {
-		cm.dispose();
-	} else {
-		if (status >= 2 && mode == 0) {
-			cm.sendOk("那么, 下次见.");
-			cm.dispose();
-			return;
-		}
-		if (mode == 1)
-			status++;
-		else
-			status--;
-		if (status == 0) {
-			cm.sendNext("嗨,我是检票口.");
-			if (!((cm.getQuestStatus(2057) == MapleQuestStatus.Status.NOT_STARTED))) {
-			zones = 3;
-			}
-			else if (!((cm.getQuestStatus(2056) == MapleQuestStatus.Status.NOT_STARTED))) {
-			zones = 2;
-			}
-			else if (!((cm.getQuestStatus(2055) == MapleQuestStatus.Status.NOT_STARTED))) {
-			zones = 1;
-			}
-			else {
-			zones = 0;
-			}
-		} else if (status == 1) {
-			if (zones == 0) {
-			cm.dispose();
-			} else {
-			var selStr = "你要去哪?#b";
-			for (var i = 0; i < zones; i++) {
-				selStr += "\r\n#L" + i + "#" + names[i] + "#l";
-			}
-			cm.sendSimple(selStr);
-			}
-		} else if (status == 2) {
-            ticketClosed=true;
-            var currentZones=cm.getQuestStatus(2057)!=0?3:cm.getQuestStatus(2056)!=0?2:cm.getQuestStatus(2055)!=0?1:0;
-            if(selection!=Math.floor(selection)||selection<0||selection>=zones||selection>=currentZones){cm.dispose();return;}
-			if (!(cm.haveItem(tickets[selection]))) {
-				cm.sendOk("你没有买票.");
-				cm.dispose();
-			} else {
-			selectedMap = selection;
-			try {
-                cm.warp(maps[selectedMap],0);
-                if(cm.getMapId()==maps[selectedMap]) cm.gainItem(tickets[selectedMap],-1);
-            } finally {
-                cm.dispose();
-            }
-			}
-		} 
-	}
-}	
+function close(){step=-1;cm.dispose();}
+function start(){
+    if(cm.getMapId()!=103000100 || cm.getNpc()!=1052007){close();return;}
+    step=0;
+    cm.sendNext("你好，我是检票员。");
+}
+function action(mode,type,selection){
+    if(step<0 || mode!=1 || cm.getMapId()!=103000100){close();return;}
+    if(step==0){
+        shown=zones();
+        if(!shown){cm.sendOk("请先到废弃都市找#p1052102#接受寻找失物的委托。");close();return;}
+        var menu="你要去哪个工地？";
+        for(var i=0;i<shown;i++)menu+="\r\n#L"+i+"#工地 B"+(i+1)+"  #t"+tickets[i]+"##l";
+        step=1;cm.sendSimple(menu);return;
+    }
+    step=-1;
+    if(selection!=Math.floor(selection) || selection<0 || selection>=shown || selection>=zones()){close();return;}
+    var ticket=tickets[selection], destination=maps[selection];
+    if(!cm.haveItem(ticket)){cm.sendOk("请先找#p1052006#购买对应的车票。");close();return;}
+    try{
+        cm.warp(destination,0);
+        if(cm.getMapId()==destination)cm.gainItem(ticket,-1);
+    }finally{close();}
+}

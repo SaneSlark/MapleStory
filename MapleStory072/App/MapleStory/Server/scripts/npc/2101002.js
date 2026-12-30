@@ -30,6 +30,7 @@ function start() {
     qfresh = true;
     if (qQuestAction(1, 0, 0)) return;
 	cm.sendOk ("不想遇到危险的话，就离我远点。");
+    cm.dispose();
 }
 
 function action() {
@@ -54,7 +55,15 @@ function showQuestOptionPage() {
         cm.sendSimple(row[0]);
     }
 }
+// CMS072 Say pages; quest engine rechecks requirements before committing.
+var extraPages=[[["我以为是外来人靠着稚气想进入沙子图团…… 对不起。是我低估你了。想进入沙子图团吗？那再考验你一次吧。"], ["沙子图团员对王妃都恨之入骨。但是不会表露。愤怒会有一时之快，但不能成就伟业。", "也就是说，对于沙子图团员来说最重要的是忍耐力。不被眼前的感情蒙蔽，忍受痛苦。这就是成为沙子图团员的条件。", "知道锂吗？猎沙漠怪兽时偶尔得到的宝石。若拿到#b#t4011008# 2个#k，就让你加入沙子图团。炼矿石而制宝石不是件容易的事…… 这个可以考验你的耐性。"]], [["拿来了两个#t4011008#啊。只能在阿里安特找到的宝石是非常坚硬，不好加工的。一旦加工就能长期保持形状。外表看起来和玻璃一样脆弱，但事实上比钻石还要坚硬。", "#t4011008#是沙漠人的性格。不轻易相信别人，但一旦相信就绝不会背叛对方。你已经拿出了你的诚意。沙漠战士呃拉斯卡，认可你加入沙子图团。"], ["但不要太高兴。你只是得到了一个人的信任，还不能成为沙子图团员。想成为沙子图团员的话，需要得到所有成员的信任。放心吧，我相信你可以做到。"]]],part=0,page=0;
+function showStory(){
+    var pages=extraPages[qchosen[1]][part];
+    if(part==0 && page==pages.length-1)cm.sendYesNo(pages[page]);
+    else cm.sendNext(pages[page]);
+}
 function qQuestAction(mode,type,selection) {
+    if(cm.getNpc()!=2101002 || cm.getMapId()!=260000200){qactive=false;qfresh=false;cm.dispose();return true;}
     if (!qactive) {
         if (!qfresh || mode!=1) return false;
         qfresh=false; qchoices=[];
@@ -76,6 +85,13 @@ function qQuestAction(mode,type,selection) {
         if(selection==qchoices.length && typeof qOrigAction=="function") {qactive=false;return false;}
         if(selection!=Math.floor(selection) || selection<0 || selection>=qchoices.length) { cm.dispose(); return true; }
         qchosen=qchoices[selection]; qstatus=1;
+        if(qchosen[0]==3935 && !gemReady())return true;
+        if(qchosen[0]==3936){
+            if(qchosen[1]==1 && !Packages.server.quest.MapleQuest.getInstance(3936).canComplete(cm.getPlayer(),cm.getNpc())){
+                qactive=false;cm.sendOk("看来还没拿到 #b#t4011008# 2个#k啊。莫哈莫德可以提炼锂的矿石，如果找到矿石的话，去找莫哈莫德吧。");cm.dispose();return true;
+            }
+            qstatus=4;showStory();return true;
+        }
         optionPages = questOptionPages[qchosen[0] + ":" + qchosen[1]];
         if (optionPages) {
             optionPage = 0;
@@ -98,7 +114,13 @@ function qQuestAction(mode,type,selection) {
         showQuestOptionPage();
         return true;
     }
+    if(qstatus==4){
+        if(++page<extraPages[qchosen[1]][part].length){showStory();return true;}
+        if(part==0){part=1;page=0;showStory();return true;}
+        qstatus=1;
+    }
     if(qstatus==1) {
+        if(qchosen[0]==3935 && !gemReady())return true;
         qstatus=2;
         var q=Packages.server.quest.MapleQuest.getInstance(qchosen[0]);
         if(qchosen[1]==0) {
@@ -112,3 +134,13 @@ function qQuestAction(mode,type,selection) {
     cm.dispose(); return true;
 }
 /* AUTO-QUEST-END */
+
+function gemReady(){
+    if(cm.getNpc()==2101002 && cm.getMapId()==260000200 && cm.getQuestStatus(3935)==1){
+        if(cm.haveItem(4031574,1))return true;
+        cm.sendOk("还没拿到#b#t4031574##k？我说过了，不是件容易的事。");
+    }
+    qactive=false;
+    cm.dispose();
+    return false;
+}

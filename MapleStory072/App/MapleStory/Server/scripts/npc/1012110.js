@@ -20,6 +20,17 @@ function seasonalAvailable(){
     return false;
 }
 var seasonalChoice=false;
+// Quest.wz Say/1/lost. Restore only the item issued by the active quest.
+var lostItems=[[2069, 2, 4031151, "你弄丢了那么贵重的物品？唉哟。。。你这次别再丢了！", "请收好#t4031151#。"]];
+function missingItem(row){
+    if(cm.getNpc()!=1012110 || cm.getMapId()!=100010000 || cm.getQuestStatus(row[0])!=1 || cm.haveItem(row[2]))return false;
+    var storage=cm.getPlayer().getStorage();
+    if(storage!=null){
+        var items=storage.getItems().iterator();
+        while(items.hasNext())if(items.next().getItemId()==row[2])return false;
+    }
+    return true;
+}
 function start(){
     if(closed || started)return;
     started=true;
@@ -31,6 +42,13 @@ function start(){
         if((d[1]==0 && q.canStart(cm.getPlayer(),cm.getNpc())) || (d[1]==1 && cm.getQuestStatus(d[0])==1)){
             menu+="\r\n#L"+choices.length+"#"+(d[1]==0?"[接受] ":"[继续] ")+d[2]+"#l";
             choices.push(d);
+        }
+    }
+    for(var j=0;j<lostItems.length;j++){
+        var row=lostItems[j];
+        if(missingItem(row)){
+            menu+="\r\n#L"+choices.length+"#补领#t"+row[2]+"##l";
+            choices.push(row);
         }
     }
     seasonalChoice=seasonalAvailable();
@@ -70,6 +88,14 @@ function accepted(){
 function action(mode,type,selection){
     if(closed)return;
     if(!validPlace() || mode!=1){finish();return;}
+    if(stage=="recover"){
+        if(!missingItem(picked)){finish();return;}
+        if(!cm.canHold(picked[2],1)){cm.sendOk("请先在其他栏留出一个空位。");finish();return;}
+        closed=true;
+        Packages.server.quest.MapleQuest.getInstance(picked[0]).RestoreLostItem(cm.getPlayer(),picked[2]);
+        cm.sendOk(cm.haveItem(picked[2])?picked[4]:"物品未能放入背包，请稍后重试。");
+        finish();return;
+    }
     if(stage=="menu"){
         if(seasonalChoice && selection==choices.length){
             if(!seasonalAvailable()){finish();return;}
@@ -77,6 +103,10 @@ function action(mode,type,selection){
         }
         if(selection<0 || selection>=choices.length || selection!=Math.floor(selection)){finish();return;}
         picked=choices[selection];
+        if(picked[1]==2){
+            if(!missingItem(picked)){finish();return;}
+            stage="recover";cm.sendYesNo(picked[3]);return;
+        }
         if(!ready()){cm.sendOk(picked[4] || "任务条件尚未完成，请查看任务栏中的要求。");finish();return;}
         stage="before";page=0;showBefore();return;
     }

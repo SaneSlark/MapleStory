@@ -359,7 +359,7 @@ function action(mode, type, selection) {
 			cm.teachSkill(5220011,20,20); //Bullseye - Applies more damage to monsters under the effect of Homing Beacon.\nRequired Skill : #cLevel 30 of Homing Beacon#
 			//Pirate skills by Maple4U End
 			cm.teachSkill(8,1,1);
-                        cm.sendYesNo("#e哇~~你已经加满了所有技能,快去为你的冒险奋斗吧~~#g");
+                        cm.sendOk("#e哇~~你已经加满了所有技能,快去为你的冒险奋斗吧~~#g");
 			cm.dispose();
 			}
 		}

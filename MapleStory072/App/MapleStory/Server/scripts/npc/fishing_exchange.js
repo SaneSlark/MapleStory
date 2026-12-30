@@ -5,7 +5,10 @@ function cost(row){var n=Number(settings.getProperty("fishing.exchange."+row[2],
 function count(id){return cm.getPlayer().itemQuantity(id);}
 function finish(text){closed=true;if(text)cm.sendOk(text);cm.dispose();}
 function makePlan(amount){var result=[];for(var i=0;i<fish.length&&amount>0;i++){var n=Math.min(amount,count(fish[i]));if(n>0){result.push([fish[i],n]);amount-=n;}}return amount==0?result:null;}
+var origin=-1;
 function start(){
+    if(closed || origin!=-1)return;
+    origin=cm.getMapId();
     var total=0;for(var i=0;i<fish.length;i++)total+=count(fish[i]);
     var text="鱼类兑换。20种鱼均可组合使用，每条计1条，优先使用非大当家任务鱼。\r\n当前共有 "+total+" 条鱼。请在确认页核对消耗的鱼。\r\n兑换物品为永久，数量及比例如下：\r\n";
     for(var i=0;i<catalog.length;i++)text+="#L"+i+"##v"+catalog[i][0]+"##t"+catalog[i][0]+"# ×"+catalog[i][1]+"："+cost(catalog[i])+"条鱼#l\r\n";
@@ -13,7 +16,7 @@ function start(){
 }
 function action(mode,type,selection){
     if(closed)return;
-    if(mode!=1){finish();return;}
+    if(mode!=1 || origin<0 || origin!=cm.getMapId()){finish();return;}
     if(stage==0){
         if(selection!=Math.floor(selection)||selection<0||selection>=catalog.length){finish();return;}
         picked=catalog[selection];plan=makePlan(cost(picked));

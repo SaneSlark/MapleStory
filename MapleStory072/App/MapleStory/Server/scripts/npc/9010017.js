@@ -4,7 +4,7 @@
  */
  
  function start() {
-	cm.sendNext("此功能已关闭。");
+	cm.sendOk("此功能已关闭。");
 	cm.dispose();
 }
 /*

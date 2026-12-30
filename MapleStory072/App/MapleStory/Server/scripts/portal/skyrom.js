@@ -19,15 +19,22 @@
 */
 
 function enter(pi) {
-    if(pi.getQuestStatus(3935)==1 && !pi.haveItem(4031574, 1)) {
-        if(pi.getMap(926000010).playerCount() == 0) {
-            pi.playPortalSE(); pi.warp(926000010, 0);
-            return true;
-        } else {
-            pi.playerMessage(5, "\u5df2\u6709\u5176\u4ed6\u73a9\u5bb6\u5728\u8fd9\u5f20\u5730\u56fe\u4e2d\u8fdb\u884c\u6311\u6218\u3002");
+    if(pi.getMapId()!=260000302 || pi.getQuestStatus(3935)!=1 || pi.haveItem(4031574,1))return false;
+    var room=pi.getMap(926000010);
+    if(room==null || room.getPortal(0)==null)return false;
+    // Serialize admission and chest reset across all portal script instances.
+    var admit=new Packages.org.mozilla.javascript.Synchronizer(function(){
+        if(pi.getMapId()!=260000302 || pi.getQuestStatus(3935)!=1 || pi.haveItem(4031574,1))return false;
+        if(room.playerCount()!=0){
+            pi.playerMessage(5,"已有其他玩家在宝物仓库中，请稍后再来。");
             return false;
         }
-    } else {
-        return false;
-    }
+        var chest=room.getReactorById(2602000);
+        if(chest==null)return false;
+        if(chest.getState()!=0)chest.forceHitReactor(0);
+        pi.playPortalSE();
+        pi.warp(926000010,0);
+        return pi.getMapId()==926000010;
+    },room);
+    return admit();
 }

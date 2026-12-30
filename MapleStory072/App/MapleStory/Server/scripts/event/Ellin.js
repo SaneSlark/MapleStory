@@ -12,8 +12,13 @@ function changedMap(e,p,id){if(e.getProperty("phase")=="ending"||ids.indexOf(id)
 function playerDisconnected(e,p){clearMaterials(p);var leader=e.isLeader(p);e.unregisterPlayer(p);if((e.getProperty("phase")!="complete"&&(leader||e.getPlayerCount()<minPlayers))||e.getPlayerCount()==0)end(e);return 0;}
 function playerExit(e,p){var m=em.getChannelServer().getMapFactory().getMap(exitMap);p.changeMap(m,m.getPortal(0));}
 function playerRevive(e,p){playerExit(e,p);return false;}
-function leftParty(e,p){if(e.getProperty("phase")!="complete")end(e);else playerExit(e,p);}
-function disbandParty(e){end(e);}
+function leftParty(e,p){disbandParty(e);}
+function disbandParty(e){
+    pqLock.lock();
+    try{
+        if(e.getProperty("phase")!="complete" || e.getPlayerCount()==0)end(e);
+    }finally{pqLock.unlock();}
+}
 function scheduledTimeout(e){end(e);}
 function playerDead(e,p){}
 function monsterKilled(e,p,points){}
@@ -37,5 +42,19 @@ function pqField(p,key,value){
  if(found<0)pairs.push(key+"="+value);else pairs[found]=key+"="+value;
  p.updateInfoQuest(quest,pairs.join(";"));return value;
 }
-function recordStart(e,p){if(quest<=0)return;p.tryPartyQuest(quest);if(Packages.server.quest.MapleQuest.getInstance(quest).isPartyQuest())return;e.setProperty("startedAt"+p.getId(),""+java.lang.System.currentTimeMillis());pqField(p,"try",(parseInt(pqField(p,"try",null)||"0")||0)+1);}
+function recordStart(e,p){
+    if(quest<=0)return;
+    // Older characters can have quest info without a matching quest status.
+    var saved=String(p.getInfoQuest(quest)||"");
+    if(saved && p.startPartyQuest(quest)){
+        var defaults=String(p.getInfoQuest(quest)).split(";");
+        for(var i=0;i<defaults.length;i++){
+            var field=defaults[i],eq=field.indexOf("=");
+            if(eq>0 && (";"+saved).indexOf(";"+field.substring(0,eq+1))<0)
+                saved+=(saved.slice(-1)==";"?"":";")+field;
+        }
+        p.updateInfoQuest(quest,saved);
+    }
+    p.tryPartyQuest(quest);
+    if(Packages.server.quest.MapleQuest.getInstance(quest).isPartyQuest())return;e.setProperty("startedAt"+p.getId(),""+java.lang.System.currentTimeMillis());pqField(p,"try",(parseInt(pqField(p,"try",null)||"0")||0)+1);}
 function recordFinish(e,p){if(quest<=0||e.getProperty("recorded"+p.getId())=="1")return;e.setProperty("recorded"+p.getId(),"1");p.endPartyQuest(quest);if(Packages.server.quest.MapleQuest.getInstance(quest).isPartyQuest())return;var count=(parseInt(pqField(p,"cmp",null)||"0")||0)+1;pqField(p,"cmp",count);var tries=parseInt(pqField(p,"try",null)||"0")||count;pqField(p,"CR",Math.ceil(count*100/Math.max(1,tries)));var started=parseInt(e.getProperty("startedAt"+p.getId())||"0");if(started>0){var seconds=Math.floor((java.lang.System.currentTimeMillis()-started)/1000),bestMin=pqField(p,"min",null),bestSec=pqField(p,"sec",null);if(bestMin==null||seconds<(parseInt(bestMin)||0)*60+(parseInt(bestSec)||0)){pqField(p,"min",Math.floor(seconds/60));pqField(p,"sec",seconds%60);}}}

@@ -12,7 +12,7 @@ function action(mode, type, selection) {
 	status++;
     } else {
 	if (status == 1 || status == 0 && mode == -1) {
-	    cm.sendNext("需要的时候再来找我吧。");
+	    cm.sendOk("需要的时候再来找我吧。");
 	    cm.dispose();
 	    return;
 	}

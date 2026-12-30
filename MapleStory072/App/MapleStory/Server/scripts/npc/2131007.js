@@ -15,7 +15,7 @@ function action(mode, type, selection) {
         cm.sendSimple("这么多的伤患，需要一点药吧...#b\r\n#L0#嘿，这一些#t4000437#，帮我做更好的药品。#l");
     } else if (status == 1) {
 	if (!cm.haveItem(exchangeItem, 100)) {
-	    cm.sendNext("你没有足够的数量我需要100个#t4000437#");
+	    cm.sendOk("你没有足够的数量我需要100个#t4000437#");
 	    cm.dispose();
 	} else {
 	    cm.sendGetNumber("嗯，这是个好主意！ 我可以给你 #i2022457#每100个 #i" + exchangeItem + "##t" + exchangeItem + "# 你想要给我多少 (当前道具: " + cm.getPlayer().itemQuantity(exchangeItem) + ")", java.lang.Math.min(300, cm.getPlayer().itemQuantity(exchangeItem) / 100), 1, java.lang.Math.min(300, cm.getPlayer().itemQuantity(exchangeItem) / 100));

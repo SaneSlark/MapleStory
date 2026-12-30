@@ -66,7 +66,8 @@ function qQuestAction(mode,type,selection) {
             optionPage = 0;
             showQuestOptionPage();
         } else {
-            cm.sendYesNo(qchosen[3] || qchosen[2]);
+            if(qchosen[0]==3377)cm.sendYesNo("购买盒饭菜单需要20000金币。\r\n"+qchosen[3]);
+            else cm.sendYesNo(qchosen[3] || qchosen[2]);
         }
         return true;
     }
@@ -85,6 +86,15 @@ function qQuestAction(mode,type,selection) {
     }
     if(qstatus==1) {
         qstatus=2;
+        if(qchosen[0]==3377){
+            if(cm.getNpc()!=2111007 || cm.getMapId()!=261000000 || cm.getQuestStatus(3376)!=1 || cm.haveItem(4031785)){
+                cm.dispose();return true;
+            }
+            if(qchosen[1]==1){
+                if(cm.getPlayer().getMeso()<20000){cm.sendOk("购买盒饭菜单需要20000金币。");cm.dispose();return true;}
+                if(!cm.canHold(4031785,1)){cm.sendOk("请在其他栏留出一个空位。");cm.dispose();return true;}
+            }
+        }
         var q=Packages.server.quest.MapleQuest.getInstance(qchosen[0]);
         if(qchosen[1]==0) {
             if(q.canStart(cm.getPlayer(),cm.getNpc())) { cm.startClientNpcQuest(qchosen[0]); return true; }

@@ -2,7 +2,7 @@ var flowClosed=false,originMap=-1;
 importPackage(Packages.server.maps);
 
 var status = -1;
-var readNotice = 0;
+
 
 function start() {
     originMap=cm.getMapId();
@@ -10,34 +10,21 @@ function start() {
 }
 
 function action(mode, type, selection) {
-    if(flowClosed)return;
-    if(mode!=1||cm.getMapId()!=originMap){flowClosed=true;cm.dispose();return;}
-    if(status==-1&&readNotice==0&&selection!=0&&selection!=1){flowClosed=true;cm.dispose();return;}
-    if (mode >= 0) {
-        if (selection == 1 || readNotice == 1) {
-            if (status == -1) {
-                readNotice = 1;
-                cm.sendNext("#e< 公告：挑战吧！>#n\r\n我是武陵道场的主人名叫武公。很就以前我是在武陵山开始修炼仙术，现在我的内功已达到快超越极限的阶段。以前武陵道场的主人懦弱到不象样的程度。所以今天开始以我接管武陵道场。只有强者可以拥有武陵道场的资格。\r\n想要得到武术指点的人尽管来挑战！或者想要挑战我的人也无妨。我会让你知道你的无知！！");
-                status = 1;
-            } else if (status == 1) {
-                cm.sendPrev("备注：欢迎你来挑战。如果你没有勇气的话，找其他伙伴一起也无妨。");
-                flowClosed=true;cm.dispose();
-            }
-        } else {
-            if (status == -1 && mode == 1) {
-                cm.sendYesNo("#b(用手碰到公告书时，身体开始被神秘的气息包围着)#k \r\n\r\n 要移动到武陵道场吗?");
-                status = 1;
-            } else if (status == 1) {
-                if (mode == 0) {
-                    cm.sendNext("#b(从公告书上挪开手时，神秘的气息消失无踪)");
-                } else {
-                    cm.saveLocation("DOJO");
-                    cm.warp(925020000, 4);
-                }
-                flowClosed=true;cm.dispose();
-            } else
-                flowClosed=true;cm.dispose();
+    if (flowClosed) return;
+    if (cm.getMapId() == originMap && mode == 1) {
+        if (status == -1 && selection == 0) {
+            status = 0;
+            cm.sendYesNo("手刚碰到公告，一股神秘的气息就包围了你。\r\n要前往武陵道场吗？");
+            return;
         }
-    } else
-        flowClosed=true;cm.dispose();
+        if (status == -1 && selection == 1) {
+            cm.sendOk("#e< 武陵道场挑战书 >#n\r\n我是武公。很久以前，我就在武陵山修炼仙术。如今我的内功已近极限。只有强者才有资格执掌道场，从今天起，武陵道场由我接管！\r\n\r\n想向我讨教几招，或是想挑战我的人，尽管来吧！你也可以叫上伙伴一起闯关。");
+        } else if (status == 0) {
+            flowClosed = true;
+            cm.saveLocation("DOJO");
+            cm.warp(925020000, 4);
+        }
+    }
+    flowClosed = true;
+    cm.dispose();
 }

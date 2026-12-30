@@ -2,7 +2,13 @@
  * Same levels/rewards, daily key and atomic claim; not an official event restoration. */
 var done=false,origin=-1;
 function dailyKey(){var d=new Date();return "meirijiangli:"+d.getFullYear()+"-"+(d.getMonth()+1)+"-"+d.getDate();}
-function start(){done=false;origin=cm.getMapId();cm.sendSimple("每日等级奖励：10~29级10万金币；30~69级20万金币；70~119级30万金币、200点券和2个箱子；120级以上50万金币、500点券和4个箱子。\r\n#L1#领取今天的奖励#l");}
+function rescueMap(){return origin==925010200 || origin==925010400;}
+function start(){
+ done=false;origin=cm.getMapId();
+ var options="";
+ if(rescueMap() && cm.getQuestStatus(6410)==1)options+="#L2#解放怪兽大作战：营救红粉天书#l\r\n";
+ if(origin==925010400)options+="#L3#返回诺特勒斯号#l\r\n";
+ cm.sendSimple(options+"每日等级奖励：10~29级10万金币；30~69级20万金币；70~119级30万金币、200点券和2个箱子；120级以上50万金币、500点券和4个箱子。\r\n#L1#领取今天的奖励#l");}
 function claimDaily(key){
  var con=null,ps=null;
  try {
@@ -15,7 +21,15 @@ function claimDaily(key){
 }
 function action(mode,type,selection){
  if(done)return;done=true;
- if(mode!=1||selection!=1||cm.getMapId()!=origin){cm.dispose();return;}
+ if(mode!=1||cm.getMapId()!=origin){cm.dispose();return;}
+ if(selection==2 && rescueMap() && cm.getQuestStatus(6410)==1){
+  var player=cm.getPlayer();
+  if(player.getInfoQuest(6411)!="p2")player.updateInfoQuest(6411,"p2");
+  cm.sendOk("谢谢你来救我！请再和我对话，完成任务。");
+  cm.dispose();return;
+ }
+ if(selection==3 && origin==925010400){cm.warp(120000104,0);cm.dispose();return;}
+ if(selection!=1){cm.dispose();return;}
  var level=cm.getLevel();if(level<10){cm.sendOk("达到10级后才能领取奖励。");cm.dispose();return;}
  for(var inv=1;inv<=5;inv++)if(cm.getInventory(inv).isFull()){cm.sendOk("请在背包各栏至少留出一个空位。");cm.dispose();return;}
  var meso=level<30?100000:level<70?200000:level<120?300000:500000;

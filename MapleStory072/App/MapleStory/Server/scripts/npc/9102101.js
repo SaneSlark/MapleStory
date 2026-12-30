@@ -41,7 +41,7 @@ function action(mode, type, selection) {
 		cm.dispose();
 	} else {
 	if (status >= 0 && mode == 0) {
-		cm.sendNext("#b（我想了想，还是没敢碰它。）");
+		cm.sendOk("#b（我想了想，还是没敢碰它。）");
 		cm.dispose();
 		return;
 	}	

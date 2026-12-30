@@ -1,6 +1,7 @@
 // CMS072 Quest Check/Say/Act. Keep the native reward order.
 var npcId=2103007, maps=[260010402], entries=[[3946, 1, "对于善行的适当的补偿", ["大箱子里有很多宝物。看起来是少了一些，不过还是很多。  \r\n#L0# #b (拿走一些应该没有问题吧？西琳也说可以拿一些当作补偿……)#l", "#b(这些够补偿我的善行了……)#k"], "", ["#b(善人善报啊……)#k"], {"0": {"options": [0], "correct": 0, "wrong": []}}, [[4020007, 5], [4020005, 5], [4020001, 5], [4020002, 5], [4020004, 5], [4020006, 5], [4020000, 5], [4020008, 5], [4020003, 5], [4010007, 5]]]], greeting="大箱子里有很多宝物。看起来是少了一些，不过还是很多。  ";
 var choices=[], picked=null, page=0, stage="menu", closed=false, started=false, origin=-1, rewardIndex=-1;
+entries.push([3926, 0, "教训红蝎子团", ["大箱子里有很多宝物。都是红蝎子团偷来的。\r\n#L0# #b 拿一些宝物分给村民们吧。", "把宝物放在小袋子里吧。"], "", ["#b(把这些拿到村庄，分给村民们就行了吧……？)#k"], {"0": {"options": [0], "correct": 0, "wrong": []}}, []]);
 function finish(){closed=true;cm.dispose();}
 function validPlace(){
     return cm.getNpc()==npcId && maps.indexOf(cm.getMapId())>=0 && (origin<0 || origin==cm.getMapId());
@@ -22,7 +23,7 @@ function start(){
             choices.push(d);
         }
     }
-    if(choices.length==0){stage="greeting";cm.sendNext(greeting);return;}
+    menu+="\r\n#L"+choices.length+"#[移动] 返回洞穴入口#l";
     cm.sendSimple(greeting+"\r\n"+menu);
 }
 function showBefore(){
@@ -56,8 +57,16 @@ function accepted(){
 function action(mode,type,selection){
     if(closed)return;
     if(!validPlace() || mode!=1){finish();return;}
-    if(stage=="greeting"){finish();return;}
     if(stage=="menu"){
+        if(started && selection==choices.length){
+            closed=true;
+            try{
+                // Use sp instead of center00 to avoid triggering the door on arrival.
+                var target=cm.getMap(260010401);
+                if(target!=null && target.getPortal(0)!=null)cm.warp(260010401,0);
+            }finally{cm.dispose();}
+            return;
+        }
         if(selection<0 || selection>=choices.length || selection!=Math.floor(selection)){finish();return;}
         picked=choices[selection];
         if(!ready()){cm.sendOk(picked[4] || "任务条件尚未完成，请查看任务栏中的要求。");finish();return;}
